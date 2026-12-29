@@ -1,7 +1,7 @@
-export const products = () => {
+const ProdcutsPage = () => {
   return (
-    <div>
-      <p>welcome all products</p>
-    </div>
+    <>welco</>
   )
 }
+
+export default ProdcutsPage
