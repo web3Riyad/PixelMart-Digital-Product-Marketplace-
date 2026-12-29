@@ -1,0 +1,23 @@
+{
+  "name": "pixelmart-server",
+  "version": "1.0.0",
+  "description": "PixelMart is a multi-vendor digital marketplace where independent creators can publish and sell digital products, while customers can discover, purchase, and securely download those products",
+  "homepage": "https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-#readme",
+  "bugs": {
+    "url": "https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-/issues"
+  },
+  "repository": {
+    "type": "module",
+    "url": "git+https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-.git"
+  },
+  "author": "Riyad khandakar",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "module"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
