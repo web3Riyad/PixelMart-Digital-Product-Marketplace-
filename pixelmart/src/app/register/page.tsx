@@ -8,7 +8,6 @@ import { ChangeEvent, FormEvent, useState } from "react";
 import GoogleAuthButton from "@/components/GoogleAuthButton";
 import { authClient } from "@/lib/auth-client";
 
-type AccountIntent = "buyer" | "seller";
 type PhotoMode = "url" | "file";
 
 interface ToastState {
@@ -26,7 +25,6 @@ interface FieldErrors {
 export default function RegisterPage() {
   const router = useRouter();
 
-  const [intent, setIntent] = useState<AccountIntent>("buyer");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoMode, setPhotoMode] = useState<PhotoMode>("file");
@@ -174,13 +172,11 @@ export default function RegisterPage() {
 
       showToast(
         "success",
-        intent === "seller"
-          ? "Account created as Buyer! Redirecting to your Seller Application..."
-          : "Account created successfully! Welcome to PixelMart."
+        "Account created successfully! Welcome to PixelMart."
       );
 
       window.setTimeout(() => {
-        router.push(intent === "seller" ? "/become-seller" : "/dashboard/buyer");
+        router.push("/dashboard/buyer");
       }, 1200);
     } catch (err) {
       console.error("Registration error:", err);
@@ -296,56 +292,6 @@ export default function RegisterPage() {
                   Log in here
                 </Link>
               </p>
-            </div>
-
-            {/* Role Intent Toggle (Always assigns Buyer role securely on server) */}
-            <div className="mb-6">
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted">
-                How do you plan to use PixelMart?
-              </label>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setIntent("buyer")}
-                  className={`flex flex-col rounded-xl border p-3.5 text-left transition-all ${
-                    intent === "buyer"
-                      ? "border-primary bg-surface ring-1 ring-primary dark:bg-background"
-                      : "border-border bg-background hover:border-primary/40 dark:bg-background/50"
-                  }`}
-                >
-                  <span className="text-sm font-bold text-foreground">
-                    Buyer Account
-                  </span>
-                  <span className="mt-0.5 text-xs text-muted">
-                    Assigned by default
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIntent("seller")}
-                  className={`flex flex-col rounded-xl border p-3.5 text-left transition-all ${
-                    intent === "seller"
-                      ? "border-primary bg-surface ring-1 ring-primary dark:bg-background"
-                      : "border-border bg-background hover:border-primary/40 dark:bg-background/50"
-                  }`}
-                >
-                  <span className="text-sm font-bold text-foreground">
-                    Sell Digital Products
-                  </span>
-                  <span className="mt-0.5 text-xs text-muted">
-                    Starts as Buyer → apply after sign-up
-                  </span>
-                </button>
-              </div>
-              {intent === "seller" && (
-                <p className="mt-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-muted dark:bg-background">
-                  For platform security, your account is created with the{" "}
-                  <strong className="text-foreground">Buyer</strong> role first.
-                  After sign-up you&apos;ll be taken to the Become a Seller
-                  application page for Admin review.
-                </p>
-              )}
             </div>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -584,11 +530,7 @@ export default function RegisterPage() {
                 disabled={submitting || uploadingPhoto}
                 className="mt-2 w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {submitting
-                  ? "Creating Account..."
-                  : intent === "seller"
-                    ? "Register & Continue to Seller Application"
-                    : "Create Buyer Account"}
+                {submitting ? "Creating Account..." : "Create Account"}
               </button>
             </form>
 
@@ -601,7 +543,7 @@ export default function RegisterPage() {
             </div>
 
             <GoogleAuthButton
-              callbackURL={intent === "seller" ? "/become-seller" : "/dashboard/buyer"}
+              callbackURL="/dashboard/buyer"
               label="Sign up with Google"
               onError={(msg) => showToast("error", msg)}
             />
