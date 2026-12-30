@@ -1,0 +1,56 @@
+[
+  {
+    "_id": "acc-seller-1",
+    "accountId": "seller-1",
+    "providerId": "credential",
+    "userId": "seller-1",
+    "password": "de904d00e1e5db1e67a56994ef79f5cd:802e5f1da6ee5028b85db08ffd4c5ac6e751b671c7af5e0b6eaf2d0f8dc276641b6fb8ec613c1525940500f6a91bd1b9dfb61f2d63ed0f4fafba8d4275168172",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "acc-seller-2",
+    "accountId": "seller-2",
+    "providerId": "credential",
+    "userId": "seller-2",
+    "password": "62befb37404efb57a3f5b8669eb89a03:9ff5f3a3718f451acd1678247691782e15553167badcf43a7f975689c066db1e6335138fc29d8bec09c9cc5460e7481bc0838011d3b1ecc83cbaf6f4d46482b3",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "acc-seller-3",
+    "accountId": "seller-3",
+    "providerId": "credential",
+    "userId": "seller-3",
+    "password": "f3fd4e4be1677175196bfbe35a29c03a:1d2ca32df95d51555e74df5abdd295cf2261274c26ce00fb329510d7b17286eae3516f765b857f9cd54180dc56d68bbbc15d122b16ef1d5f83b96327fdce7b00",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "acc-buyer-4",
+    "accountId": "buyer-4",
+    "providerId": "credential",
+    "userId": "buyer-4",
+    "password": "ff8fddca223335e9971d13ffb67bcb52:ac0c016a1a9072a44de0ca887c24a4f90030bb75801eae24745988df8069a02e04579cebe6d494649113f10298c6eee747df2f61795dd06e7fed722d24e1e97d",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "acc-buyer-5",
+    "accountId": "buyer-5",
+    "providerId": "credential",
+    "userId": "buyer-5",
+    "password": "7430b635ada03bb8f1a9c6ed040e4b7e:79146a7ec9c80fc36c10a0c91a82651537036b78dc0a4df452fbf57cf55eb3e3ea61d61367322eccc6c914afcb7b4c768dad3df40d7ce50cfc785de10f6c9913",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "acc-buyer-6",
+    "accountId": "buyer-6",
+    "providerId": "credential",
+    "userId": "buyer-6",
+    "password": "fafa96019af8418de7ccf3b292c373ea:20444ecbdd3419eb5d22737f37c18a78f2ea3d3ea370c8cbb43a60771b4380568650b38e05a806576bc46a4c270237ded6699601b0b8dcc5fc5d211088060b04",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  }
+]

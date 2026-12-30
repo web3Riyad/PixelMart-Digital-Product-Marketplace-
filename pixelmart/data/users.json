@@ -1,0 +1,74 @@
+[
+  {
+    "_id": "seller-1",
+    "name": "seller1",
+    "email": "seller1@gmail.com",
+    "emailVerified": true,
+    "image": "https://picsum.photos/seed/seller1/200/200",
+    "role": "seller",
+    "accountStatus": "active",
+    "bio": "Full-stack web architect crafting scalable templates and developer tools.",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "seller-2",
+    "name": "seller2",
+    "email": "seller2@gmail.com",
+    "emailVerified": true,
+    "image": "https://picsum.photos/seed/seller2/200/200",
+    "role": "seller",
+    "accountStatus": "active",
+    "bio": "Product designer focused on accessible design systems and clean typography.",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "seller-3",
+    "name": "seller3",
+    "email": "seller3@gmail.com",
+    "emailVerified": true,
+    "image": "https://picsum.photos/seed/seller3/200/200",
+    "role": "seller",
+    "accountStatus": "active",
+    "bio": "Digital illustrator and technical author creating assets for indie makers.",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "buyer-4",
+    "name": "buyer1",
+    "email": "buyer1@gmail.com",
+    "emailVerified": true,
+    "image": "https://picsum.photos/seed/buyer1/200/200",
+    "role": "buyer",
+    "accountStatus": "active",
+    "bio": "Frontend developer building client SaaS dashboards and e-commerce sites.",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "buyer-5",
+    "name": "buyer2",
+    "email": "buyer2@gmail.com",
+    "emailVerified": true,
+    "image": "https://picsum.photos/seed/buyer2/200/200",
+    "role": "buyer",
+    "accountStatus": "active",
+    "bio": "UI/UX designer collecting modular Figma kits and presentation decks.",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "buyer-6",
+    "name": "buyer3",
+    "email": "buyer3@gmail.com",
+    "emailVerified": true,
+    "image": "https://picsum.photos/seed/buyer3/200/200",
+    "role": "buyer",
+    "accountStatus": "active",
+    "bio": "Indie founder launching digital products and marketing landing pages.",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  }
+]

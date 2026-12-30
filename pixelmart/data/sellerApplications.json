@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "app-seller-1",
+    "userId": "seller-1",
+    "userName": "seller1",
+    "userEmail": "seller1@gmail.com",
+    "storeName": "PixelForge Studio",
+    "storeDescription": "Production-ready Next.js storefronts, SaaS templates, and full-stack TypeScript starter kits.",
+    "status": "approved",
+    "reviewedAt": "2026-10-31T08:42:00.793Z",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "app-seller-2",
+    "userId": "seller-2",
+    "userName": "seller2",
+    "userEmail": "seller2@gmail.com",
+    "storeName": "Aurelia Design Lab",
+    "storeDescription": "Minimalist Figma UI kits, design systems, and responsive presentation decks.",
+    "status": "approved",
+    "reviewedAt": "2026-10-31T08:42:00.793Z",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  },
+  {
+    "_id": "app-seller-3",
+    "userId": "seller-3",
+    "userName": "seller3",
+    "userEmail": "seller3@gmail.com",
+    "storeName": "CraftedBits Collective",
+    "storeDescription": "Hand-crafted vector illustrations, 3D icons, and practical developer e-books.",
+    "status": "approved",
+    "reviewedAt": "2026-10-31T08:42:00.793Z",
+    "createdAt": "2026-10-31T08:42:00.793Z",
+    "updatedAt": "2026-10-31T08:42:00.793Z"
+  }
+]

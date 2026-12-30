@@ -1,0 +1,58 @@
+[
+  {
+    "_id": "cat-1",
+    "name": "Website Templates",
+    "slug": "website-templates",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  },
+  {
+    "_id": "cat-2",
+    "name": "UI Kits",
+    "slug": "ui-kits",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  },
+  {
+    "_id": "cat-3",
+    "name": "Source Code",
+    "slug": "source-code",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  },
+  {
+    "_id": "cat-4",
+    "name": "Graphics",
+    "slug": "graphics",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  },
+  {
+    "_id": "cat-5",
+    "name": "Illustrations",
+    "slug": "illustrations",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  },
+  {
+    "_id": "cat-6",
+    "name": "E-Books",
+    "slug": "e-books",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  },
+  {
+    "_id": "cat-7",
+    "name": "Presentation Templates",
+    "slug": "presentation-templates",
+    "isActive": true,
+    "createdAt": "2026-12-30T08:42:00.793Z",
+    "updatedAt": "2026-12-30T08:42:00.793Z"
+  }
+]
