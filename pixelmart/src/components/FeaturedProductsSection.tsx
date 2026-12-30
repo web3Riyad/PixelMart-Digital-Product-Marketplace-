@@ -103,7 +103,7 @@ export default function FeaturedProductsSection() {
           </div>
 
           <Link
-            href="/explore"
+            href="/products"
             className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-surface dark:bg-surface"
           >
             Explore All Products

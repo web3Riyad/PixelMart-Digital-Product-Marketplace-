@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import GoogleAuthButton from "@/components/GoogleAuthButton";
 import { authClient } from "@/lib/auth-client";
 
 interface ToastState {
@@ -271,6 +272,20 @@ export default function LoginPage() {
                 {submitting ? "Signing In..." : "Sign In"}
               </button>
             </form>
+
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                or
+              </span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <GoogleAuthButton
+              callbackURL="/"
+              label="Sign in with Google"
+              onError={(msg) => showToast("error", msg)}
+            />
           </div>
         </motion.div>
       </div>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useState } from "react";
+import GoogleAuthButton from "@/components/GoogleAuthButton";
 import { authClient } from "@/lib/auth-client";
 
 type AccountIntent = "buyer" | "seller";
@@ -590,6 +591,20 @@ export default function RegisterPage() {
                     : "Create Buyer Account"}
               </button>
             </form>
+
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                or
+              </span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <GoogleAuthButton
+              callbackURL={intent === "seller" ? "/become-seller" : "/dashboard/buyer"}
+              label="Sign up with Google"
+              onError={(msg) => showToast("error", msg)}
+            />
           </div>
         </motion.div>
       </div>

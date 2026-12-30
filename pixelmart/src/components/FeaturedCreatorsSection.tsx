@@ -223,7 +223,7 @@ export default function FeaturedCreatorsSection() {
                   </div>
 
                   <Link
-                    href={`/explore?search=${encodeURIComponent(creator.name)}`}
+                    href={`/products?search=${encodeURIComponent(creator.name)}`}
                     className="rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:border-primary/40 dark:bg-background"
                   >
                     View Assets

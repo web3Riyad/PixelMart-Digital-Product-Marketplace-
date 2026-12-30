@@ -31,9 +31,9 @@ export default function ProductSearchBar({
     }
 
     if (trimmed) {
-      router.push(`/explore?search=${encodeURIComponent(trimmed)}`);
+      router.push(`/products?search=${encodeURIComponent(trimmed)}`);
     } else {
-      router.push("/explore");
+      router.push("/products");
     }
   };
 

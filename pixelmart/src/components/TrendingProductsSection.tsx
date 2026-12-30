@@ -114,7 +114,7 @@ export default function TrendingProductsSection() {
           </div>
 
           <Link
-            href="/explore?sort=popular"
+            href="/products?sort=popular"
             className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:border-primary/40"
           >
             View Best Sellers
