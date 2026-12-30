@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
@@ -16,9 +17,10 @@ interface CartItem {
   fileType: string;
 }
 
-function readCart(): CartItem[] {
+function readCart(cartKey: string | null): CartItem[] {
+  if (!cartKey) return [];
   try {
-    const raw = window.localStorage.getItem("pixelmart-cart");
+    const raw = window.localStorage.getItem(cartKey);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -26,14 +28,33 @@ function readCart(): CartItem[] {
 }
 
 export default function CartPage() {
-  const { data: session } = authClient.useSession();
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const userEmail = session?.user?.email?.toLowerCase() || "";
+  const cartKey = userEmail ? `pixelmart-cart:${userEmail}` : null;
+
   const [items, setItems] = useState<CartItem[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isPending && !session?.user) {
+      router.replace("/login?redirect=/cart");
+    }
+  }, [isPending, session?.user, router]);
+
+  useEffect(() => {
+    if (!cartKey) return;
     const sync = () => {
-      setItems(readCart());
+      const nextItems = readCart(cartKey);
+      setItems(nextItems);
+      setSelectedIds((prev) => {
+        if (prev.length === 0) return nextItems.map((i) => i._id);
+        const validIds = new Set(nextItems.map((i) => i._id));
+        const kept = prev.filter((id) => validIds.has(id));
+        return kept.length > 0 ? kept : nextItems.map((i) => i._id);
+      });
       setLoaded(true);
     };
     const id = window.setTimeout(sync, 0);
@@ -42,16 +63,30 @@ export default function CartPage() {
       window.clearTimeout(id);
       window.removeEventListener("pixelmart-cart-updated", sync);
     };
-  }, []);
+  }, [cartKey]);
 
   const updateCart = (next: CartItem[]) => {
+    if (!cartKey) return;
     setItems(next);
+    setSelectedIds((prev) => prev.filter((id) => next.some((item) => item._id === id)));
     try {
-      window.localStorage.setItem("pixelmart-cart", JSON.stringify(next));
+      window.localStorage.setItem(cartKey, JSON.stringify(next));
       window.dispatchEvent(new Event("pixelmart-cart-updated"));
     } catch {
       // ignore storage errors
     }
+  };
+
+  const toggleItem = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((itemId) => itemId !== id) : [...prev, id]
+    );
+  };
+
+  const allSelected = items.length > 0 && selectedIds.length === items.length;
+
+  const toggleSelectAll = () => {
+    setSelectedIds(allSelected ? [] : items.map((i) => i._id));
   };
 
   const handleRemove = (id: string) => {
@@ -62,8 +97,13 @@ export default function CartPage() {
     updateCart([]);
   };
 
-  const subtotal = items.reduce((sum, item) => sum + Number(item.price || 0), 0);
-  const finalAmount = items.reduce(
+  const selectedItems = items.filter((item) => selectedIds.includes(item._id));
+
+  const subtotal = selectedItems.reduce(
+    (sum, item) => sum + Number(item.price || 0),
+    0
+  );
+  const finalAmount = selectedItems.reduce(
     (sum, item) =>
       sum +
       Number(
@@ -75,31 +115,27 @@ export default function CartPage() {
   );
   const discount = Math.max(subtotal - finalAmount, 0);
 
+  if (isPending || !session?.user) {
+    return (
+      <section className="filter-product-section flex min-h-[70vh] items-center justify-center">
+        <p className="text-sm text-muted">Checking your session...</p>
+      </section>
+    );
+  }
+
   return (
     <section className="filter-product-section min-h-[70vh] py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="featured-badge inline-block rounded-full px-3 py-1 text-xs font-semibold text-white">
-              Shopping Cart
-            </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              My Cart ({items.length})
-            </h1>
-            <p className="mt-1 text-sm text-muted">
-              Review your selected digital products before proceeding to checkout.
-            </p>
-          </div>
-
-          {items.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="w-fit rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-semibold text-muted transition-colors hover:border-red-500/40 hover:text-red-600 dark:bg-surface"
-            >
-              Clear Cart
-            </button>
-          )}
+        <div className="mb-8">
+          <span className="featured-badge inline-block rounded-full px-3 py-1 text-xs font-semibold text-white">
+            Shopping Cart
+          </span>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            My Cart ({items.length})
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Review your selected digital products before proceeding to checkout.
+          </p>
         </div>
 
         {notice && (
@@ -128,7 +164,31 @@ export default function CartPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Cart Items List */}
             <div className="space-y-4 lg:col-span-8">
+              {/* Toolbar: Clear Cart (left) + Select All checkbox aligned with item checkboxes (right) */}
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background px-4 py-3 dark:bg-surface">
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500 hover:text-white dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500 dark:hover:text-white"
+                >
+                  Clear Cart
+                </button>
+
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+                  <span>
+                    Select All ({selectedItems.length}/{items.length})
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                    className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
+                  />
+                </label>
+              </div>
+
               {items.map((item, idx) => {
+                const isSelected = selectedIds.includes(item._id);
                 const hasDiscount =
                   item.discountPrice !== null &&
                   item.discountPrice !== undefined &&
@@ -139,7 +199,9 @@ export default function CartPage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25, delay: idx * 0.04 }}
-                    className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-4 shadow-sm sm:flex-row sm:items-center dark:bg-surface"
+                    className={`flex flex-col gap-4 rounded-2xl border bg-background p-4 shadow-sm transition-colors sm:flex-row sm:items-center dark:bg-surface ${
+                      isSelected ? "border-primary/50" : "border-border opacity-75"
+                    }`}
                   >
                     <Link
                       href={`/products/${item._id}`}
@@ -166,32 +228,43 @@ export default function CartPage() {
                         {item.fileType ? ` • ${item.fileType}` : ""}
                       </p>
 
-                      <div className="mt-3 flex items-center justify-between gap-3">
-                        <div className="flex items-baseline gap-2">
-                          {hasDiscount ? (
-                            <>
-                              <span className="text-lg font-bold text-foreground">
-                                ${Number(item.discountPrice).toFixed(2)}
-                              </span>
-                              <span className="text-xs text-muted line-through">
-                                ${Number(item.price).toFixed(2)}
-                              </span>
-                            </>
-                          ) : (
+                      <div className="mt-3 flex items-baseline gap-2">
+                        {hasDiscount ? (
+                          <>
                             <span className="text-lg font-bold text-foreground">
+                              ${Number(item.discountPrice).toFixed(2)}
+                            </span>
+                            <span className="text-xs text-muted line-through">
                               ${Number(item.price).toFixed(2)}
                             </span>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleRemove(item._id)}
-                          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-red-500/40 hover:text-red-600 dark:bg-background"
-                        >
-                          Remove
-                        </button>
+                          </>
+                        ) : (
+                          <span className="text-lg font-bold text-foreground">
+                            ${Number(item.price).toFixed(2)}
+                          </span>
+                        )}
                       </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-center sm:justify-center sm:gap-3">
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-muted">
+                        <span className="sm:hidden">Select</span>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleItem(item._id)}
+                          aria-label={`Select ${item.name} for checkout`}
+                          className="h-4 w-4 shrink-0 cursor-pointer rounded border-border accent-primary"
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(item._id)}
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-red-500/40 hover:text-red-600 dark:bg-background"
+                      >
+                        Remove
+                      </button>
                     </div>
                   </motion.article>
                 );
@@ -206,6 +279,12 @@ export default function CartPage() {
                 </h2>
 
                 <div className="space-y-2.5 border-t border-border pt-4 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted">Selected Items</span>
+                    <span className="font-medium text-foreground">
+                      {selectedItems.length}
+                    </span>
+                  </div>
                   <div className="flex justify-between">
                     <span className="text-muted">Subtotal</span>
                     <span className="font-medium text-foreground">
@@ -229,14 +308,15 @@ export default function CartPage() {
                 {session?.user ? (
                   <button
                     type="button"
+                    disabled={selectedItems.length === 0}
                     onClick={() =>
                       setNotice(
-                        "Payment gateway (Stripe / SSLCommerz) checkout will be connected in the next step."
+                        `Ready to checkout ${selectedItems.length} selected item(s) ($${finalAmount.toFixed(2)}). Payment gateway (Stripe / SSLCommerz) will be connected in the next step.`
                       )
                     }
-                    className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                    className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Proceed to Checkout
+                    Proceed to Checkout ({selectedItems.length})
                   </button>
                 ) : (
                   <Link

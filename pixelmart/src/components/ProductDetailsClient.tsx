@@ -82,6 +82,8 @@ export default function ProductDetailsClient({ id }: { id: string }) {
     | undefined;
 
   const isGuest = !sessionUser;
+  const userEmail = sessionUser?.email?.toLowerCase() || "";
+  const cartKey = userEmail ? `pixelmart-cart:${userEmail}` : null;
   const isOwnProduct =
     Boolean(sessionUser?.email) &&
     Boolean(product?.sellerEmail) &&
@@ -121,15 +123,19 @@ export default function ProductDetailsClient({ id }: { id: string }) {
           setSelectedImage(fetchedProduct.thumbnail);
         }
 
-        // Check if already in localStorage cart
-        try {
-          const raw = window.localStorage.getItem("pixelmart-cart");
-          const cart: Array<{ _id: string }> = raw ? JSON.parse(raw) : [];
-          if (fetchedProduct) {
-            setInCart(cart.some((item) => item._id === fetchedProduct._id));
+        // Check if already in logged-in user's individual cart
+        if (cartKey) {
+          try {
+            const raw = window.localStorage.getItem(cartKey);
+            const cart: Array<{ _id: string }> = raw ? JSON.parse(raw) : [];
+            if (fetchedProduct) {
+              setInCart(cart.some((item) => item._id === fetchedProduct._id));
+            }
+          } catch {
+            // ignore storage errors
           }
-        } catch {
-          // ignore storage errors
+        } else {
+          setInCart(false);
         }
       } catch (err) {
         console.error("Failed to fetch product details:", err);
@@ -147,11 +153,12 @@ export default function ProductDetailsClient({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, cartKey]);
 
   const addToLocalCart = (item: Product) => {
+    if (!cartKey) return;
     try {
-      const raw = window.localStorage.getItem("pixelmart-cart");
+      const raw = window.localStorage.getItem(cartKey);
       const cart: Array<{
         _id: string;
         name: string;
@@ -172,7 +179,7 @@ export default function ProductDetailsClient({ id }: { id: string }) {
           sellerName: item.sellerName,
           fileType: item.fileType,
         });
-        window.localStorage.setItem("pixelmart-cart", JSON.stringify(cart));
+        window.localStorage.setItem(cartKey, JSON.stringify(cart));
         window.dispatchEvent(new Event("pixelmart-cart-updated"));
       }
       setInCart(true);
