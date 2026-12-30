@@ -131,7 +131,7 @@ export default function BuyerDashboardShell({ children }: { children: ReactNode 
 
       {/* Left Sidebar (ChatGPT / AI Model Style) */}
       <aside
-        className={`sidebar-grain fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border transition-all duration-200 lg:static lg:translate-x-0 ${
+        className={`sidebar-grain fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
           sidebarOpen ? "w-64 translate-x-0" : "w-64 -translate-x-full"
         } ${
           sidebarCollapsed
