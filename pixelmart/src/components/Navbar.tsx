@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 
 export type UserRole = "admin" | "seller" | "buyer";
 
@@ -110,9 +111,30 @@ function UserAvatar({ user, size = 24 }: { user: NavbarUser; size?: number }) {
   );
 }
 
-export default function Navbar({ user = null, onLogout }: NavbarProps) {
+export default function Navbar({ user: userProp, onLogout }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const sessionUser = session?.user as
+    | { name?: string; email?: string; role?: string; image?: string | null }
+    | undefined;
+
+  const user: NavbarUser | null =
+    userProp !== undefined
+      ? userProp
+      : sessionUser
+        ? {
+            name: sessionUser.name || "User",
+            email: sessionUser.email,
+            role:
+              sessionUser.role === "admin" || sessionUser.role === "seller"
+                ? sessionUser.role
+                : "buyer",
+            image: sessionUser.image || undefined,
+          }
+        : null;
 
   useEffect(() => {
     const saved = window.localStorage.getItem("pixelmart-theme");
@@ -141,7 +163,11 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     setMobileMenuOpen(false);
     if (onLogout) {
       await onLogout();
+      return;
     }
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
   };
 
   return (
