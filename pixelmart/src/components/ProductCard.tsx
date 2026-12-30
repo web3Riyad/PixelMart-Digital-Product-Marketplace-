@@ -8,12 +8,14 @@ import type { Product } from "@/types/product";
 interface ProductCardProps {
   product: Product;
   featured?: boolean;
+  showSales?: boolean;
   index?: number;
 }
 
 export default function ProductCard({
   product,
   featured = false,
+  showSales = false,
   index = 0,
 }: ProductCardProps) {
   const hasDiscount =
@@ -88,9 +90,16 @@ export default function ProductCard({
           </h3>
         </Link>
 
-        <p className="mt-1.5 truncate text-xs text-muted">
-          by <span className="font-medium text-foreground/85">{product.sellerName}</span>
-          {product.fileType ? ` • ${product.fileType}` : ""}
+        <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
+          <span className="truncate">
+            by <span className="font-medium text-foreground/85">{product.sellerName}</span>
+            {product.fileType ? ` • ${product.fileType}` : ""}
+          </span>
+          {showSales && (
+            <span className="shrink-0 rounded-md bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary dark:bg-background">
+              {product.totalSales} sales
+            </span>
+          )}
         </p>
 
         {/* Price + Action Footer */}
