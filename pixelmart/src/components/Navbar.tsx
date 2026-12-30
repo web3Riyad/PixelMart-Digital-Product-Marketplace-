@@ -116,6 +116,27 @@ export default function Navbar({ user: userProp, onLogout }: NavbarProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    const syncCart = () => {
+      try {
+        const raw = window.localStorage.getItem("pixelmart-cart");
+        const parsed = raw ? JSON.parse(raw) : [];
+        setCartCount(Array.isArray(parsed) ? parsed.length : 0);
+      } catch {
+        setCartCount(0);
+      }
+    };
+    const id = window.setTimeout(syncCart, 0);
+    window.addEventListener("pixelmart-cart-updated", syncCart);
+    window.addEventListener("storage", syncCart);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("pixelmart-cart-updated", syncCart);
+      window.removeEventListener("storage", syncCart);
+    };
+  }, []);
 
   const sessionUser = session?.user as
     | { name?: string; email?: string; role?: string; image?: string | null }
@@ -170,6 +191,10 @@ export default function Navbar({ user: userProp, onLogout }: NavbarProps) {
     router.refresh();
   };
 
+  if (pathname?.startsWith("/dashboard")) {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur-md">
       <nav
@@ -223,6 +248,23 @@ export default function Navbar({ user: userProp, onLogout }: NavbarProps) {
 
         {/* Desktop Right Actions */}
         <div className="hidden md:flex md:items-center md:gap-2.5">
+          <Link
+            href="/cart"
+            aria-label={`Shopping cart (${cartCount} items)`}
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            {cartCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
           <ThemeToggleButton onToggle={toggleTheme} />
 
           {user ? (
@@ -266,6 +308,22 @@ export default function Navbar({ user: userProp, onLogout }: NavbarProps) {
 
         {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/cart"
+            aria-label={`Shopping cart (${cartCount} items)`}
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            {cartCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {cartCount}
+              </span>
+            )}
+          </Link>
           <ThemeToggleButton onToggle={toggleTheme} />
 
           <button

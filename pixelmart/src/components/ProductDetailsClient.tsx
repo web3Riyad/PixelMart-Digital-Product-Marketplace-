@@ -173,6 +173,7 @@ export default function ProductDetailsClient({ id }: { id: string }) {
           fileType: item.fileType,
         });
         window.localStorage.setItem("pixelmart-cart", JSON.stringify(cart));
+        window.dispatchEvent(new Event("pixelmart-cart-updated"));
       }
       setInCart(true);
     } catch {

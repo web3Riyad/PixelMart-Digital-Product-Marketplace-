@@ -68,7 +68,11 @@ const SOCIAL_LINKS = [
 
 export default function Footer() {
   const pathname = usePathname();
-  if (pathname === "/register" || pathname === "/login") {
+  if (
+    pathname === "/register" ||
+    pathname === "/login" ||
+    pathname?.startsWith("/dashboard")
+  ) {
     return null;
   }
 
