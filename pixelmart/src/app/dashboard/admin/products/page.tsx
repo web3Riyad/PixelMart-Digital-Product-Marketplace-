@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Product } from "@/types/product";
@@ -26,6 +27,7 @@ export default function AdminProductsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -64,7 +66,11 @@ export default function AdminProductsPage() {
     }
     setRejectingId(null);
     setReason("");
-    setFeedback(`Product marked as ${status}.`);
+    setFeedback(
+      status === "archived"
+        ? "Product moved to Archive."
+        : `Product marked as ${status}.`
+    );
     setReloadKey((k) => k + 1);
   };
 
@@ -78,10 +84,11 @@ export default function AdminProductsPage() {
     setReloadKey((k) => k + 1);
   };
 
+  const activeProducts = products.filter((p) => p.status !== "archived");
   const filtered =
     statusFilter === "all"
-      ? products
-      : products.filter((p) => p.status === statusFilter);
+      ? activeProducts
+      : activeProducts.filter((p) => p.status === statusFilter);
 
   return (
     <div className="space-y-6">
@@ -104,7 +111,6 @@ export default function AdminProductsPage() {
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
-          <option value="archived">Archived</option>
         </select>
       </div>
 
@@ -167,14 +173,13 @@ export default function AdminProductsPage() {
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex justify-end gap-1.5">
-                        {p.status === "approved" && (
-                          <Link
-                            href={`/products/${p._id}`}
-                            className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground"
-                          >
-                            View
-                          </Link>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setViewingProduct(p)}
+                          className="rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                        >
+                          View
+                        </button>
                         {p.status !== "approved" && (
                           <button
                             type="button"
@@ -219,6 +224,201 @@ export default function AdminProductsPage() {
           </table>
         </div>
       </div>
+
+      {/* Product Preview Modal (works for pending, rejected, archived & approved) */}
+      {viewingProduct && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl dark:bg-surface">
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <span
+                  className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                    STATUS_STYLE[viewingProduct.status] || STATUS_STYLE.pending
+                  }`}
+                >
+                  {viewingProduct.status}
+                </span>
+                <h3 className="mt-2 text-xl font-bold text-foreground">
+                  {viewingProduct.name}
+                </h3>
+                <p className="mt-0.5 text-xs text-muted">
+                  by {viewingProduct.storeName || viewingProduct.sellerName} (
+                  {viewingProduct.sellerEmail}) • {viewingProduct.category}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingProduct(null)}
+                aria-label="Close preview"
+                className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-foreground"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-5">
+              {/* Thumbnail */}
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-surface">
+                <Image
+                  src={viewingProduct.thumbnail}
+                  alt={viewingProduct.name}
+                  fill
+                  unoptimized
+                  sizes="640px"
+                  className="object-cover"
+                />
+              </div>
+
+              {/* Preview Images */}
+              {viewingProduct.previewImages && viewingProduct.previewImages.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {viewingProduct.previewImages.map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface"
+                    >
+                      <Image
+                        src={imgUrl}
+                        alt={`${viewingProduct.name} preview ${idx + 1}`}
+                        fill
+                        unoptimized
+                        sizes="200px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Metadata Grid */}
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface p-4 text-xs sm:grid-cols-4 dark:bg-background">
+                <div>
+                  <p className="text-muted">Regular Price</p>
+                  <p className="mt-0.5 font-bold text-foreground">
+                    ${viewingProduct.price}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted">Discount Price</p>
+                  <p className="mt-0.5 font-bold text-foreground">
+                    {viewingProduct.discountPrice !== null &&
+                    viewingProduct.discountPrice !== undefined
+                      ? `$${viewingProduct.discountPrice}`
+                      : "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted">File Type</p>
+                  <p className="mt-0.5 font-bold text-foreground">
+                    {viewingProduct.fileType}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted">File Size</p>
+                  <p className="mt-0.5 font-bold text-foreground">
+                    {viewingProduct.fileSize}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  Short Description
+                </p>
+                <p className="text-foreground">{viewingProduct.shortDescription}</p>
+                <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                  Full Description
+                </p>
+                <p className="leading-relaxed text-muted">
+                  {viewingProduct.fullDescription}
+                </p>
+              </div>
+
+              {viewingProduct.fileKey && (
+                <div className="rounded-xl border border-border bg-surface px-4 py-2.5 text-xs dark:bg-background">
+                  <span className="font-semibold text-muted">Storage File Key: </span>
+                  <span className="font-mono text-foreground">{viewingProduct.fileKey}</span>
+                </div>
+              )}
+
+              {viewingProduct.tags && viewingProduct.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {viewingProduct.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted dark:bg-background"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {viewingProduct.status === "rejected" && viewingProduct.rejectionReason && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-rose-400">
+                  <strong>Rejection Reason:</strong> {viewingProduct.rejectionReason}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              {viewingProduct.status === "approved" ? (
+                <Link
+                  href={`/products/${viewingProduct._id}`}
+                  target="_blank"
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  Open Public Page ↗
+                </Link>
+              ) : (
+                <span />
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                {viewingProduct.status !== "approved" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateStatus(viewingProduct._id, "approved");
+                      setViewingProduct(null);
+                    }}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    Approve Product
+                  </button>
+                )}
+                {viewingProduct.status !== "rejected" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = viewingProduct._id;
+                      setViewingProduct(null);
+                      setRejectingId(targetId);
+                      setReason("");
+                    }}
+                    className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-600 dark:text-rose-400"
+                  >
+                    Reject Product
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setViewingProduct(null)}
+                  className="rounded-xl border border-border px-4 py-2 text-xs font-medium text-foreground"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Rejection Reason Modal */}
       {rejectingId && (
