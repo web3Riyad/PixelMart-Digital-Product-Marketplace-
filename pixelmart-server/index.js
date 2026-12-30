@@ -591,6 +591,98 @@ app.patch('/api/buyer/profile', async (req, res) => {
   }
 });
 
+// Become a Seller: Get logged-in user's latest application
+app.get('/api/seller-applications/me', async (req, res) => {
+  try {
+    const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+    if (!email) return res.status(400).json({ error: 'User email is required' });
+
+    const db = await getDb();
+    const application = await db
+      .collection('sellerApplications')
+      .find({ userEmail: email })
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .next();
+
+    res.json({ application: application || null });
+  } catch (err) {
+    console.error('Error loading seller application:', err);
+    res.status(500).json({ error: 'Failed to load seller application' });
+  }
+});
+
+// Become a Seller: Submit a new seller application (status always starts as "pending")
+app.post('/api/seller-applications', async (req, res) => {
+  try {
+    const {
+      userId,
+      userName,
+      email,
+      storeName,
+      storeDescription,
+      primaryCategory,
+      portfolioUrl,
+      phone,
+      experience,
+    } = req.body || {};
+
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!normalizedEmail || !storeName?.trim() || !storeDescription?.trim()) {
+      return res.status(400).json({
+        error: 'Email, Store Name, and Store Description are required.',
+      });
+    }
+
+    const db = await getDb();
+    const user = await db.collection('user').findOne({ email: normalizedEmail });
+    if (user?.role === 'seller') {
+      return res.status(409).json({ error: 'Your account is already an approved Seller.' });
+    }
+    if (user?.role === 'admin') {
+      return res.status(403).json({ error: 'Admin accounts cannot submit seller applications.' });
+    }
+
+    const existing = await db.collection('sellerApplications').findOne({
+      userEmail: normalizedEmail,
+      status: { $in: ['pending', 'approved'] },
+    });
+    if (existing) {
+      return res.status(409).json({
+        error:
+          existing.status === 'approved'
+            ? 'Your seller application is already approved.'
+            : 'You already have a pending seller application under review.',
+      });
+    }
+
+    const now = new Date().toISOString();
+    const application = {
+      _id: new ObjectId().toString(),
+      userId: userId || user?._id?.toString() || '',
+      userName: userName || user?.name || normalizedEmail.split('@')[0],
+      userEmail: normalizedEmail,
+      storeName: storeName.trim(),
+      storeDescription: storeDescription.trim(),
+      primaryCategory: typeof primaryCategory === 'string' ? primaryCategory.trim() : '',
+      portfolioUrl: typeof portfolioUrl === 'string' ? portfolioUrl.trim() : '',
+      phone: typeof phone === 'string' ? phone.trim() : '',
+      experience: typeof experience === 'string' ? experience.trim() : '',
+      status: 'pending',
+      rejectionReason: null,
+      reviewedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await db.collection('sellerApplications').insertOne(application);
+    res.status(201).json({ application });
+  } catch (err) {
+    console.error('Error submitting seller application:', err);
+    res.status(500).json({ error: 'Failed to submit seller application' });
+  }
+});
+
 app.listen(port, () => {
   console.log(`PixelMart server listening on port ${port}`);
 });
