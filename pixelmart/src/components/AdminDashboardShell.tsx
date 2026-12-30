@@ -89,7 +89,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
   const authReady = !isPending && Boolean(sessionUser);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="dashboard-canvas flex min-h-screen text-foreground">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -126,7 +126,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-4">
+        <div className="sidebar-scroll flex-1 overflow-y-auto px-3 py-4">
           <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
             Administration
           </p>
@@ -221,7 +221,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
