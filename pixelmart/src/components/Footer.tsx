@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 function PixelMartLogo() {
   return (
@@ -64,6 +67,11 @@ const SOCIAL_LINKS = [
 ] as const;
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/register") {
+    return null;
+  }
+
   return (
     <footer className="border-t border-border bg-surface text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
