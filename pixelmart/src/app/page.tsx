@@ -2,6 +2,7 @@ import FeaturedCreatorsSection from "@/components/FeaturedCreatorsSection";
 import FeaturedProductsSection from "@/components/FeaturedProductsSection";
 import HeroSection from "@/components/HeroSection";
 import TrendingProductsSection from "@/components/TrendingProductsSection";
+import WhyChooseSection from "@/components/WhyChooseSection";
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <FeaturedProductsSection />
       <TrendingProductsSection />
       <FeaturedCreatorsSection />
+      <WhyChooseSection />
     </>
   );
 }
