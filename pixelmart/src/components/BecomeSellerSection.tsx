@@ -46,7 +46,7 @@ export default function BecomeSellerSection() {
                     className="flex items-center gap-2.5 text-sm text-[#FFE4E6]"
                   >
                     <svg
-                      className="h-4 w-4 shrink-0 text-[#FCD34D] dark:text-[#FB7185]"
+                      className="h-4 w-4 shrink-0 text-[#FCD34D] dark:text-[#B06F4B]"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -64,7 +64,7 @@ export default function BecomeSellerSection() {
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
               <Link
                 href="/become-seller"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#330808] transition-transform hover:-translate-y-0.5 hover:bg-[#FFF1F2] dark:bg-[#FB7185] dark:text-[#2A060F] dark:hover:bg-[#FB7185]/90"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#330808] transition-transform hover:-translate-y-0.5 hover:bg-[#FFF1F2] dark:bg-[#B06F4B] dark:text-white dark:hover:bg-[#B06F4B]/90"
               >
                 Apply as a Seller
                 <svg

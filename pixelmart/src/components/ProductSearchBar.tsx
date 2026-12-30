@@ -46,7 +46,7 @@ export default function ProductSearchBar({
       aria-label="Search digital products"
       className={`flex w-full items-center gap-2 rounded-xl border p-1.5 shadow-sm transition-all focus-within:ring-2 ${
         isHero
-          ? "border-white/20 bg-white text-[#1F1215] focus-within:ring-[#D97706]/60 dark:border-[#43282F] dark:bg-[#24141A] dark:text-[#FAF1F2] dark:focus-within:ring-[#FB7185]/50"
+          ? "border-white/20 bg-white text-[#1F1215] focus-within:ring-[#D97706]/60 dark:border-[#43282F] dark:bg-[#24141A] dark:text-[#FAF1F2] dark:focus-within:ring-[#B06F4B]/50"
           : "border-border bg-surface text-foreground focus-within:ring-primary/40"
       } ${className}`}
     >
@@ -108,7 +108,7 @@ export default function ProductSearchBar({
         type="submit"
         className={`shrink-0 rounded-lg px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 ${
           isHero
-            ? "bg-[#330808] text-white dark:bg-[#FB7185] dark:text-[#2A060F]"
+            ? "bg-[#330808] text-white dark:bg-[#B06F4B] dark:text-white"
             : "bg-primary text-primary-foreground"
         }`}
       >

@@ -113,7 +113,7 @@ export default function LoginPage() {
             className={`fixed top-20 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg sm:right-6 ${
               toast.type === "success"
                 ? "border-emerald-500/30 bg-emerald-600 text-white"
-                : "border-red-500/30 bg-[#330808] text-white dark:bg-[#FB7185] dark:text-[#2A060F]"
+                : "border-red-500/30 bg-[#330808] text-white dark:bg-[#B06F4B] dark:text-white"
             }`}
           >
             <span>{toast.message}</span>

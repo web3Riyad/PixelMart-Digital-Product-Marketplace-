@@ -21,10 +21,10 @@
   --foreground: #FAF1F2;
   --muted: #BCA5AA;
   --border: #43282F;
-  --primary: #FB7185;
-  --primary-foreground: #2A060F;
+  --primary: #B06F4B;
+  --primary-foreground: #FFFFFF;
   --hero-paragraph: #FFE4E6;
-  --featured-gradient: linear-gradient(90deg, #FB7185, #D97706);
+  --featured-gradient: linear-gradient(90deg, #B06F4B, #D97706);
   --section-gradient: linear-gradient(180deg, #24141A, #150C0E);
 }
 
@@ -35,10 +35,10 @@
     --foreground: #FAF1F2;
     --muted: #BCA5AA;
     --border: #43282F;
-    --primary: #FB7185;
-    --primary-foreground: #2A060F;
+    --primary: #B06F4B;
+    --primary-foreground: #FFFFFF;
     --hero-paragraph: #FFE4E6;
-    --featured-gradient: linear-gradient(90deg, #FB7185, #D97706);
+    --featured-gradient: linear-gradient(90deg, #B06F4B, #D97706);
     --section-gradient: linear-gradient(180deg, #24141A, #150C0E);
   }
 }

@@ -208,7 +208,7 @@ export default function RegisterPage() {
             className={`fixed top-20 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg sm:right-6 ${
               toast.type === "success"
                 ? "border-emerald-500/30 bg-emerald-600 text-white"
-                : "border-red-500/30 bg-[#330808] text-white dark:bg-[#FB7185] dark:text-[#2A060F]"
+                : "border-red-500/30 bg-[#330808] text-white dark:bg-[#B06F4B] dark:text-white"
             }`}
           >
             <span>{toast.message}</span>
@@ -258,7 +258,7 @@ export default function RegisterPage() {
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-[#FB7185]" />
+                  <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-[#B06F4B]" />
                   <p className="text-xs text-[#FFE4E6]">
                     <span className="font-semibold text-white">Seller (Via Application):</span>{" "}
                     Submit a store application for Admin approval to list products.

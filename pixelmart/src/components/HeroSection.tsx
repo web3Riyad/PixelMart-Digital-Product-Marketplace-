@@ -122,7 +122,7 @@ export default function HeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#330808] shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF1F2] dark:bg-[#FB7185] dark:text-[#2A060F] dark:hover:bg-[#FB7185]/90"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#330808] shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF1F2] dark:bg-[#B06F4B] dark:text-white dark:hover:bg-[#B06F4B]/90"
               >
                 Explore Products
                 <svg
@@ -205,7 +205,7 @@ export default function HeroSection() {
               {/* Clean Caption & Slide Switcher Footer */}
               <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#FCD34D] dark:text-[#FB7185]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#FCD34D] dark:text-[#B06F4B]">
                     {currentSlide.category}
                   </p>
                   <h2 className="mt-0.5 truncate text-base font-semibold text-white">
@@ -227,7 +227,7 @@ export default function HeroSection() {
                         aria-label={`View ${slide.category}`}
                         className={`h-2 rounded-full transition-all ${
                           idx === activeIndex
-                            ? "w-6 bg-white dark:bg-[#FB7185]"
+                            ? "w-6 bg-white dark:bg-[#B06F4B]"
                             : "w-2 bg-white/35 hover:bg-white/60"
                         }`}
                       />

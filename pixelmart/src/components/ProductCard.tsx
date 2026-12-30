@@ -56,7 +56,7 @@ export default function ProductCard({
             </span>
           )}
           {hasDiscount && (
-            <span className="rounded-full bg-[#330808] px-2.5 py-0.5 text-[11px] font-semibold text-white dark:bg-[#FB7185] dark:text-[#2A060F]">
+            <span className="rounded-full bg-[#330808] px-2.5 py-0.5 text-[11px] font-semibold text-white dark:bg-[#B06F4B] dark:text-white">
               -{discountPercent}%
             </span>
           )}
