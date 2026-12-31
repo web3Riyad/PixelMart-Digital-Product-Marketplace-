@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -25,7 +26,7 @@ export default function AdminArchivePage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/admin/products`, { cache: "no-store" });
+        const res = await authFetch(`${API_URL}/api/admin/products`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         const data = await res.json();
         if (active) {
@@ -45,7 +46,7 @@ export default function AdminArchivePage() {
   }, [reloadKey]);
 
   const handleRestore = async (id: string) => {
-    const res = await fetch(`${API_URL}/api/admin/products/${id}`, {
+    const res = await authFetch(`${API_URL}/api/admin/products/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "pending" }),
@@ -60,7 +61,7 @@ export default function AdminArchivePage() {
   };
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`${API_URL}/api/admin/products/${id}`, { method: "DELETE" });
+    const res = await authFetch(`${API_URL}/api/admin/products/${id}`, { method: "DELETE" });
     if (!res.ok) {
       setFeedback("Failed to delete product.");
       return;

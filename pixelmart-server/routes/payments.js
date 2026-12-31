@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import Stripe from 'stripe';
 import { getDb } from '../config/db.js';
+import { verifyToken } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -14,7 +15,7 @@ function getStripe() {
 }
 
 // Create a Stripe Checkout Session (prices always read from MongoDB — never trusted from client)
-router.post('/api/payments/create-checkout-session', async (req, res) => {
+router.post('/api/payments/create-checkout-session', verifyToken, async (req, res) => {
   try {
     const { productIds, buyerId, buyerName, buyerEmail } = req.body || {};
     const normalizedEmail =

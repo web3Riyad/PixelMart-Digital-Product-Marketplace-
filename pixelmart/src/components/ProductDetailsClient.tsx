@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 
@@ -228,7 +229,7 @@ export default function ProductDetailsClient({ id }: { id: string }) {
 
     setBuyingNow(true);
     try {
-      const res = await fetch(`${API_URL}/api/payments/create-checkout-session`, {
+      const res = await authFetch(`${API_URL}/api/payments/create-checkout-session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 import type { Product } from "@/types/product";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -63,7 +64,7 @@ export default function SellerMyProductsPage() {
 
   const handleSaveEdit = async () => {
     if (!editing || !email) return;
-    const res = await fetch(`${API_URL}/api/seller/products/${editing._id}`, {
+    const res = await authFetch(`${API_URL}/api/seller/products/${editing._id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -84,7 +85,7 @@ export default function SellerMyProductsPage() {
 
   const handleArchive = async (id: string) => {
     if (!email) return;
-    await fetch(`${API_URL}/api/seller/products/${id}`, {
+    await authFetch(`${API_URL}/api/seller/products/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sellerEmail: email, action: "archive" }),

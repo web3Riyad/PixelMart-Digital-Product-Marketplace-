@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 
 import { useEffect, useState } from "react";
 
@@ -33,7 +34,7 @@ export default function AdminReviewsPage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/admin/reviews`, { cache: "no-store" });
+        const res = await authFetch(`${API_URL}/api/admin/reviews`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         const data = await res.json();
         if (active) setReviews(Array.isArray(data.reviews) ? data.reviews : []);
@@ -50,7 +51,7 @@ export default function AdminReviewsPage() {
   }, [reloadKey]);
 
   const handleRemove = async (id: string) => {
-    const res = await fetch(`${API_URL}/api/admin/reviews/${id}`, {
+    const res = await authFetch(`${API_URL}/api/admin/reviews/${id}`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason: reason.trim() || "Violates platform rules" }),

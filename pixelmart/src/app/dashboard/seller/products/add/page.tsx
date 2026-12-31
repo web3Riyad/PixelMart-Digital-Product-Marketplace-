@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -64,7 +65,7 @@ export default function AddProductPage() {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/seller/products`, {
+      const res = await authFetch(`${API_URL}/api/seller/products`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

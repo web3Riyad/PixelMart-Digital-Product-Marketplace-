@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -62,7 +63,7 @@ export default function BuyerOverviewPage() {
 
     async function load() {
       try {
-        const res = await fetch(
+        const res = await authFetch(
           `${API_URL}/api/buyer/overview?email=${encodeURIComponent(email || "")}`,
           { cache: "no-store" }
         );

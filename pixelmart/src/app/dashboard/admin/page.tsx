@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { authFetch } from "@/lib/api-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -37,7 +38,7 @@ export default function AdminOverviewPage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/admin/overview`, { cache: "no-store" });
+        const res = await authFetch(`${API_URL}/api/admin/overview`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         const data = await res.json();
         if (!active) return;

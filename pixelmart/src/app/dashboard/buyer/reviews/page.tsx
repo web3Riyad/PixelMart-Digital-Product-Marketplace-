@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -77,7 +78,7 @@ export default function BuyerReviewsPage() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || !selectedProductId || !newComment.trim()) return;
-    const res = await fetch(`${API_URL}/api/buyer/reviews`, {
+    const res = await authFetch(`${API_URL}/api/buyer/reviews`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -102,7 +103,7 @@ export default function BuyerReviewsPage() {
 
   const handleSaveEdit = async (reviewId: string) => {
     if (!email || !editComment.trim()) return;
-    const res = await fetch(`${API_URL}/api/buyer/reviews/${reviewId}`, {
+    const res = await authFetch(`${API_URL}/api/buyer/reviews/${reviewId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

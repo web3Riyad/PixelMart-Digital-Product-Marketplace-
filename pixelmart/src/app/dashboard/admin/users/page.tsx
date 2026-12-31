@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 
 import { useEffect, useState } from "react";
 
@@ -31,7 +32,7 @@ export default function AdminUsersPage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/admin/users`, { cache: "no-store" });
+        const res = await authFetch(`${API_URL}/api/admin/users`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         const data = await res.json();
         if (active) setUsers(Array.isArray(data.users) ? data.users : []);
@@ -52,7 +53,7 @@ export default function AdminUsersPage() {
     payload: { role?: string; accountStatus?: string }
   ) => {
     setFeedback(null);
-    const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
+    const res = await authFetch(`${API_URL}/api/admin/users/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

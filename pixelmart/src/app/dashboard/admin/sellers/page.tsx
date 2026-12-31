@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 
 import { useEffect, useState } from "react";
 
@@ -29,7 +30,7 @@ export default function AdminSellerApplicationsPage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/admin/seller-applications`, {
+        const res = await authFetch(`${API_URL}/api/admin/seller-applications`, {
           cache: "no-store",
         });
         if (!res.ok) throw new Error(`Status ${res.status}`);
@@ -53,7 +54,7 @@ export default function AdminSellerApplicationsPage() {
     rejectionReason?: string
   ) => {
     setFeedback(null);
-    const res = await fetch(`${API_URL}/api/admin/seller-applications/${id}`, {
+    const res = await authFetch(`${API_URL}/api/admin/seller-applications/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, rejectionReason }),

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { getDb } from '../config/db.js';
+import { verifyBuyer, verifyToken } from '../middleware/auth.js';
 import { recalculateProductRating } from '../utils/helpers.js';
 
 const router = Router();
+router.use('/api/buyer', verifyToken, verifyBuyer);
 
 // Buyer Dashboard: Overview stats
 router.get('/api/buyer/overview', async (req, res) => {

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { getDb } from '../config/db.js';
+import { verifyAdmin, verifyToken } from '../middleware/auth.js';
 import { recalculateProductRating } from '../utils/helpers.js';
 
 const router = Router();
+router.use('/api/admin', verifyToken, verifyAdmin);
 
 // Admin Overview: real stats + monthly revenue + category distribution + registrations
 router.get('/api/admin/overview', async (req, res) => {

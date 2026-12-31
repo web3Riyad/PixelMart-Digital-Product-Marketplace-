@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 
 import { useEffect, useState } from "react";
 
@@ -34,7 +35,7 @@ export default function AdminPaymentsPage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/admin/payments`, { cache: "no-store" });
+        const res = await authFetch(`${API_URL}/api/admin/payments`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         const data = await res.json();
         if (active) setPayments(Array.isArray(data.payments) ? data.payments : []);

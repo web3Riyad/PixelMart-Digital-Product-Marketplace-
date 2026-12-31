@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -52,7 +53,7 @@ export default function BuyerPurchasesPage() {
 
     async function loadOrders() {
       try {
-        const res = await fetch(
+        const res = await authFetch(
           `${API_URL}/api/buyer/purchases?email=${encodeURIComponent(email || "")}`,
           { cache: "no-store" }
         );

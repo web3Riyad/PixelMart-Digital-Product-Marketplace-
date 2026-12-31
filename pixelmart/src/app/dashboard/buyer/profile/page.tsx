@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/api-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -58,7 +59,7 @@ export default function BuyerProfilePage() {
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch(`${API_URL}/api/buyer/profile`, {
+      const res = await authFetch(`${API_URL}/api/buyer/profile`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, name, image, phone, bio }),

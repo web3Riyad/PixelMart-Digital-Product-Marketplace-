@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { getDb } from '../config/db.js';
+import { verifySeller, verifyToken } from '../middleware/auth.js';
 import { getSellerPaidOrderItems } from '../utils/helpers.js';
 
 const router = Router();
+router.use('/api/seller', verifyToken, verifySeller);
 
 // Seller Dashboard: Overview (real MongoDB stats + monthly chart data)
 router.get('/api/seller/overview', async (req, res) => {
