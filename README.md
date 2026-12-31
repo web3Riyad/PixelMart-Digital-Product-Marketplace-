@@ -8,8 +8,8 @@
 
 ## Live Demo & Links
 
-- **Live Client URL:** `https://your-deployed-client-url.com` *(update after deployment)*
-- **Live Server URL:** `https://your-deployed-server-url.com` *(update after deployment)*
+- **Live Client URL:** https://pixel-mart-digital-product-marketpl-one.vercel.app/
+- **Live Server URL:** `https://your-deployed-server-url.com` *(update after server deployment)*
 - **GitHub Repository:** [web3Riyad/PixelMart-Digital-Product-Marketplace-](https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-)
 - **Client Documentation:** [pixelmart/README.md](./pixelmart/README.md)
 - **Server Documentation:** [pixelmart-server/README.md](./pixelmart-server/README.md)
@@ -50,6 +50,8 @@ flowchart LR
 - Three strict stakeholder roles: **`buyer`**, **`seller`**, and **`admin`**.
 - All new sign-ups (email/password and Google) receive the **`buyer`** role by default (`input: false`). Users cannot self-assign `seller` or `admin`.
 - Buyers can submit a **Seller Application** on **`/become-seller`** (`pending` → `approved` / `rejected`). Once approved by an Admin, the user's role automatically upgrades from **`buyer` → `seller`**.
+- **Express Token & RBAC Middleware** (`middleware/auth.js`): verifies Better Auth session tokens (`Authorization: Bearer <token>` or session cookie) against MongoDB, enforces `verifyBuyer` / `verifySeller` / `verifyAdmin`, and blocks suspended accounts (`403`).
+- Authenticated client fetch wrapper (`src/lib/api-client.ts`) automatically attaches the bearer token on protected requests.
 
 ### Private Per-User Cart & Stripe Payments
 - Per-user cart stored under `pixelmart-cart:<email>`, hidden from guests, with live Navbar badge, item selection checkboxes, Select All alignment, and highlighted Clear Cart button.
@@ -74,6 +76,14 @@ All 3 dashboards feature a fixed, collapsible sidebar with subtle grain texture,
 
 ---
 
+### Additional Production Enhancements
+- **Pagination** across **9 pages** (`/products`, Admin Products/Archive/Users/Orders/Payments/Reviews, Seller Products, Buyer Purchases).
+- **MongoDB Indexes** (`config/db.js`) optimizing `products`, `orders` (incl. unique sparse `stripeSessionId`), `reviews`, `sellerApplications`, and `session` lookups.
+- **Image Hosting (imgbb)** via reusable `src/lib/upload-image.ts` across Register, Add Product, Buyer Profile, and Seller Profile forms.
+- **Complete Public & System Pages:** `/about`, `/contact`, `/privacy-policy`, `/terms`, `/unauthorized`, custom `not-found.tsx`, `loading.tsx`, `error.tsx`, and custom PixelMart brand `icon.svg`.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -84,11 +94,12 @@ Assignment10/
 │   └── src/
 │       ├── app/                   # Pages, API auth handler, dashboards, payment pages
 │       ├── components/            # Navbar, Hero, ProductCard, AI Finder, Footer, Shells
-│       ├── lib/                   # Better Auth server & client config
+│       ├── lib/                   # auth.ts, auth-client.ts, api-client.ts, upload-image.ts
 │       └── types/                 # Shared TypeScript interfaces
 └── pixelmart-server/              # Express 5 Modular API (ES Modules)
     ├── index.js                   # Entry point, CORS, JSON (10mb), route mounting
-    ├── config/db.js               # DNS setup, MongoClient & getDb()
+    ├── config/db.js               # DNS setup, MongoClient, getDb(), & indexes
+    ├── middleware/auth.js         # verifyToken, verifyBuyer, verifySeller, verifyAdmin
     ├── utils/helpers.js           # escapeRegex, rating recalc, seller order helpers
     └── routes/
         ├── public.js              # Categories, products, creators, reviews, applications
@@ -118,10 +129,11 @@ MONGODB_PASSWORD=mongodb_password
 MONGODB_URL=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/
 BETTER_AUTH_SECRET=random_secret_string
 BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:5000
 GOOGLE_CLIENT_ID=google_oauth_client_id
 GOOGLE_CLIENT_SECRET=google_oauth_client_secret
-# Optional: hosted avatar uploads on /register
+# Optional: hosted image uploads on /register, Add Product, and Profile pages
 NEXT_PUBLIC_IMGBB_API_KEY=imgbb_api_key
 ```
 
@@ -167,10 +179,10 @@ Visit **`http://localhost:3000`**.
 
 ## Deployment Checklist
 
-- [ ] Add production values for `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, and `GEMINI_API_KEY`.
-- [ ] Update `CLIENT_URL` on the server and `NEXT_PUBLIC_API_URL` / `BETTER_AUTH_URL` on the client to match deployed URLs.
-- [ ] Add production Google OAuth callback URL: `https://<your-client-domain>/api/auth/callback/google`.
-- [ ] Replace live URL placeholders at the top of this README.
+- [x] Replace client live URL placeholder with `https://pixel-mart-digital-product-marketpl-one.vercel.app/`.
+- [x] Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `GEMINI_API_KEY`, and `NEXT_PUBLIC_IMGBB_API_KEY`.
+- [ ] Update `CLIENT_URL` on the server and `NEXT_PUBLIC_API_URL` / `BETTER_AUTH_URL` / `NEXT_PUBLIC_APP_URL` on the client to match deployed URLs.
+- [ ] Add production Google OAuth callback URL: `https://pixel-mart-digital-product-marketpl-one.vercel.app/api/auth/callback/google`.
 
 ---
 

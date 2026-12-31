@@ -6,8 +6,8 @@ A full-stack **multi-vendor digital product marketplace** where independent crea
 
 ## Live Demo & Repositories
 
-- **Live Client URL:** `https://your-deployed-client-url.com` *(replace after deployment)*
-- **Live Server URL:** `https://your-deployed-server-url.com` *(replace after deployment)*
+- **Live Client URL:** https://pixel-mart-digital-product-marketpl-one.vercel.app/
+- **Live Server URL:** `https://your-deployed-server-url.com` *(update after server deployment)*
 - **Repository:** [PixelMart-Digital-Product-Marketplace](https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-)
 
 ---
@@ -26,6 +26,10 @@ A full-stack **multi-vendor digital product marketplace** where independent crea
 - Three strict stakeholder roles: **`buyer`**, **`seller`**, and **`admin`**.
 - **Security by design:** All new registrations (email/password and Google) receive the **`buyer`** role by default (`input: false`). Users cannot self-assign `seller` or `admin` permissions.
 - Buyers can apply via **`/become-seller`**; once approved by an Admin, their role upgrades automatically from `buyer` → `seller`.
+
+- **Express Token & RBAC Middleware** (`pixelmart-server/middleware/auth.js`) verifying Better Auth sessions via `Authorization: Bearer <token>` (attached automatically by `src/lib/api-client.ts`).
+- **Complete Public & System Pages:** `/about`, `/contact`, `/privacy-policy`, `/terms`, `/unauthorized`, custom `not-found.tsx`, `loading.tsx`, `error.tsx`, and custom PixelMart brand `icon.svg`.
+- **Reusable Pagination** across 9 catalog & dashboard pages and **imgbb image upload** (`src/lib/upload-image.ts`) on Register, Add Product, and Profile forms.
 
 ### Private Per-User Cart & Stripe Payments
 - Per-user cart persisted under `pixelmart-cart:<email>` with navbar badge (hidden for guests), item selection checkboxes, Select All alignment, and highlighted Clear Cart action.
@@ -130,6 +134,7 @@ MONGODB_PASSWORD=your_mongodb_password
 MONGODB_URL=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/
 BETTER_AUTH_SECRET=your_random_secret_string
 BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:5000
 GOOGLE_CLIENT_ID=your_google_oauth_client_id
 GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
