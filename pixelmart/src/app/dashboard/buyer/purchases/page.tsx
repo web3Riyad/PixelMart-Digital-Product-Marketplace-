@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Pagination from "@/components/Pagination";
 import { authClient } from "@/lib/auth-client";
 import { authFetch } from "@/lib/api-client";
 
@@ -44,6 +45,8 @@ export default function BuyerPurchasesPage() {
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
   const [error, setError] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
@@ -121,7 +124,9 @@ export default function BuyerPurchasesPage() {
                   </td>
                 </tr>
               ) : (
-                orders.map((order) => (
+                orders
+                  .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+                  .map((order) => (
                   <tr key={order._id} className="transition-colors hover:bg-background/60">
                     <td className="px-5 py-4 font-mono text-xs font-semibold text-foreground">
                       {order.orderNumber}
@@ -169,6 +174,13 @@ export default function BuyerPurchasesPage() {
           </table>
         </div>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalItems={orders.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
 
       {/* Order Details Modal */}
       {selectedOrder && (

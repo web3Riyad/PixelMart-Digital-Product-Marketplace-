@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { authFetch } from "@/lib/api-client";
+import Pagination from "@/components/Pagination";
 import type { Product } from "@/types/product";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -29,6 +30,8 @@ export default function SellerMyProductsPage() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
   const [reloadKey, setReloadKey] = useState(0);
   const [editing, setEditing] = useState<Product | null>(null);
   const [editName, setEditName] = useState("");
@@ -158,7 +161,9 @@ export default function SellerMyProductsPage() {
                   </td>
                 </tr>
               ) : (
-                products.map((p) => (
+                products
+                  .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+                  .map((p) => (
                   <tr key={p._id} className="hover:bg-background/60">
                     <td className="px-5 py-4">
                       <p className="max-w-[220px] truncate font-semibold text-foreground">
@@ -239,6 +244,13 @@ export default function SellerMyProductsPage() {
           </table>
         </div>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalItems={products.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
 
       {/* Edit Modal */}
       {editing && (

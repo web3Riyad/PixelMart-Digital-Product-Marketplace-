@@ -1,5 +1,6 @@
 "use client";
 import { authFetch } from "@/lib/api-client";
+import Pagination from "@/components/Pagination";
 
 import { useEffect, useState } from "react";
 
@@ -29,6 +30,8 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,6 +63,7 @@ export default function AdminOrdersPage() {
     const matchStatus = statusFilter === "all" || o.orderStatus === statusFilter;
     return matchSearch && matchStatus;
   });
+  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="space-y-6">
@@ -77,13 +81,19 @@ export default function AdminOrdersPage() {
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search Order ID or Buyer Email"
             className="rounded-xl border border-border bg-surface px-3.5 py-2 text-xs text-foreground outline-none focus:border-primary"
           />
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground"
           >
             <option value="all">All Statuses</option>
@@ -121,7 +131,7 @@ export default function AdminOrdersPage() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((o) => (
+                paginated.map((o) => (
                   <tr key={o._id} className="hover:bg-background/60">
                     <td className="px-5 py-4 font-mono text-xs font-semibold text-foreground">
                       {o.orderNumber}
@@ -151,6 +161,13 @@ export default function AdminOrdersPage() {
           </table>
         </div>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalItems={filtered.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

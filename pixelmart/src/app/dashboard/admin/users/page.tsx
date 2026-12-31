@@ -1,5 +1,6 @@
 "use client";
 import { authFetch } from "@/lib/api-client";
+import Pagination from "@/components/Pagination";
 
 import { useEffect, useState } from "react";
 
@@ -25,6 +26,8 @@ function formatDate(value?: string) {
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [feedback, setFeedback] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -105,7 +108,9 @@ export default function AdminUsersPage() {
                   </td>
                 </tr>
               ) : (
-                users.map((u) => {
+                users
+                  .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+                  .map((u) => {
                   const status = u.accountStatus || "active";
                   return (
                     <tr key={u._id} className="hover:bg-background/60">
@@ -157,6 +162,13 @@ export default function AdminUsersPage() {
           </table>
         </div>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalItems={users.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

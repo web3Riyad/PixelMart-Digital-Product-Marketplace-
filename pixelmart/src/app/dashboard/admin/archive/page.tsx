@@ -3,6 +3,7 @@ import { authFetch } from "@/lib/api-client";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import Pagination from "@/components/Pagination";
 import type { Product } from "@/types/product";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -18,6 +19,8 @@ function formatDate(value?: string) {
 export default function AdminArchivePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [feedback, setFeedback] = useState<string | null>(null);
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -115,7 +118,9 @@ export default function AdminArchivePage() {
                   </td>
                 </tr>
               ) : (
-                products.map((p) => (
+                products
+                  .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+                  .map((p) => (
                   <tr key={p._id} className="hover:bg-background/60">
                     <td className="max-w-[240px] truncate px-5 py-4 font-semibold text-foreground">
                       {p.name}
@@ -160,6 +165,13 @@ export default function AdminArchivePage() {
           </table>
         </div>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalItems={products.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
 
       {/* Preview Modal */}
       {viewingProduct && (

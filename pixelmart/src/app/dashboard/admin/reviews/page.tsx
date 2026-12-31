@@ -1,5 +1,6 @@
 "use client";
 import { authFetch } from "@/lib/api-client";
+import Pagination from "@/components/Pagination";
 
 import { useEffect, useState } from "react";
 
@@ -25,6 +26,8 @@ function formatDate(value?: string) {
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -91,7 +94,9 @@ export default function AdminReviewsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {reviews.map((review) => (
+          {reviews
+            .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+            .map((review) => (
             <article key={review._id} className="rounded-2xl border border-border bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -140,6 +145,12 @@ export default function AdminReviewsPage() {
               )}
             </article>
           ))}
+          <Pagination
+            currentPage={page}
+            totalItems={reviews.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@ import { authFetch } from "@/lib/api-client";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Pagination from "@/components/Pagination";
 import type { Product } from "@/types/product";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -26,6 +27,8 @@ const STATUS_STYLE: Record<string, string> = {
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
@@ -90,6 +93,7 @@ export default function AdminProductsPage() {
     statusFilter === "all"
       ? activeProducts
       : activeProducts.filter((p) => p.status === statusFilter);
+  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="space-y-6">
@@ -105,7 +109,10 @@ export default function AdminProductsPage() {
 
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground"
         >
           <option value="all">All Statuses</option>
@@ -143,7 +150,7 @@ export default function AdminProductsPage() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((p) => (
+                paginated.map((p) => (
                   <tr key={p._id} className="hover:bg-background/60">
                     <td className="px-5 py-4">
                       <p className="max-w-[220px] truncate font-semibold text-foreground">
@@ -225,6 +232,13 @@ export default function AdminProductsPage() {
           </table>
         </div>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalItems={filtered.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
 
       {/* Product Preview Modal (works for pending, rejected, archived & approved) */}
       {viewingProduct && (
