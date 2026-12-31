@@ -185,15 +185,6 @@ Visit **`http://localhost:3000`**.
 
 ---
 
-## Deployment Checklist
-
-- [x] Replace client live URL placeholder with `https://pixel-mart-digital-product-marketpl-one.vercel.app/`.
-- [x] Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `GEMINI_API_KEY`, and `NEXT_PUBLIC_IMGBB_API_KEY`.
-- [ ] Update `CLIENT_URL` on the server and `NEXT_PUBLIC_API_URL` / `BETTER_AUTH_URL` / `NEXT_PUBLIC_APP_URL` on the client to match deployed URLs.
-- [ ] Add production Google OAuth callback URL: `https://pixel-mart-digital-product-marketpl-one.vercel.app/api/auth/callback/google`.
-
----
-
 ## Author
 
 **Riyad Khandakar** — [GitHub](https://github.com/web3Riyad)
