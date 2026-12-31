@@ -9,7 +9,7 @@
 ## Live Demo & Links
 
 - **Live Client URL:** https://pixel-mart-digital-product-marketpl-one.vercel.app/
-- **Live Server URL:** `https://your-deployed-server-url.com` *(update after server deployment)*
+- **Live Server URL:** `https://pixel-mart-digital-product-marketpl-pi.vercel.app/`
 - **GitHub Repository:** [web3Riyad/PixelMart-Digital-Product-Marketplace-](https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-)
 - **Client Documentation:** [pixelmart/README.md](./pixelmart/README.md)
 - **Server Documentation:** [pixelmart-server/README.md](./pixelmart-server/README.md)
@@ -34,6 +34,7 @@ flowchart LR
 ## Key Features
 
 ### Public Marketplace Experience
+
 - **Editorial Hero Section** with custom studio-lit product showcase carousel and reusable search bar routing to `/products?search=...`.
 - **Dynamic Home Page** powered by live MongoDB data:
   - **Featured Products** (6 approved products via MongoDB `.limit(6)`)
@@ -46,6 +47,7 @@ flowchart LR
 - **Light & Dark Theme** featuring deep burgundy (`#330808`) light mode, warm caramel (`#B06F4B`) dark mode, and persistent `localStorage` toggle.
 
 ### Authentication & Role-Based Access Control (RBAC)
+
 - **Better Auth + MongoDB Adapter** supporting email/password registration & login (with live password strength checklist) and **Google OAuth**.
 - Three strict stakeholder roles: **`buyer`**, **`seller`**, and **`admin`**.
 - All new sign-ups (email/password and Google) receive the **`buyer`** role by default (`input: false`). Users cannot self-assign `seller` or `admin`.
@@ -54,29 +56,33 @@ flowchart LR
 - Authenticated client fetch wrapper (`src/lib/api-client.ts`) automatically attaches the bearer token on protected requests.
 
 ### Private Per-User Cart & Stripe Payments
+
 - Per-user cart stored under `pixelmart-cart:<email>`, hidden from guests, with live Navbar badge, item selection checkboxes, Select All alignment, and highlighted Clear Cart button.
 - **Stripe Checkout** initiated and verified on the Express backend (`POST /api/payments/create-checkout-session`, `POST /api/payments/verify-session`).
 - Authoritative prices are read from MongoDB (never trusted from client input), with idempotent order creation, **10% platform commission**, **90% seller net earnings**, and automatic `totalSales` increments.
 - Dedicated **`/payment/success`**, **`/payment/cancelled`**, and **`/payment/failed`** routes.
 
 ### Gemini AI Product Recommendations
+
 - Natural-language **AI Product Finder** powered by **Google Gemini (`gemini-2.5-flash`)** on Express (`POST /api/ai/recommend`).
 - Grounded strictly in real approved MongoDB product IDs (prevents hallucinated products or wrong prices).
 - Automatic graceful fallback to smart catalog keyword/budget/rating matching when `GEMINI_API_KEY` is missing or unavailable.
 - **Similar Recommended Products** endpoint (`GET /api/products/:id/similar`) on Product Details pages.
 
 ### Role-Specific Dashboards (Sticky AI-Workspace Sidebar)
+
 All 3 dashboards feature a fixed, collapsible sidebar with subtle grain texture, thin scrollbar, theme toggle, and logout:
 
-| Role | Base Route | Included Pages |
-| --- | --- | --- |
-| **Buyer** | `/dashboard/buyer` | Overview (live KPIs, recent purchases & downloads), My Purchases (table + receipt modal), My Reviews (create/edit/delete verified reviews), Profile |
-| **Seller** | `/dashboard/seller` | Overview (KPIs, monthly sales/earnings chart, best sellers), Add Product (`pending`), My Products (edit/archive/delete + rejection reasons), Sales, Earnings (10% fee / 90% net), Reviews (read-only + filters), Profile & public listings |
-| **Admin** | `/dashboard/admin` | Overview (KPIs, monthly revenue chart, category distribution), Users (role change & block/unblock with sole-admin protection), Seller Applications (approve/reject), Products (preview modal for all statuses, approve/reject/archive/delete), Archive (dedicated tab with restore/delete), Orders, Payments, Reviews moderation |
+| Role       | Base Route          | Included Pages                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Buyer**  | `/dashboard/buyer`  | Overview (live KPIs, recent purchases & downloads), My Purchases (table + receipt modal), My Reviews (create/edit/delete verified reviews), Profile                                                                                                                                                                              |
+| **Seller** | `/dashboard/seller` | Overview (KPIs, monthly sales/earnings chart, best sellers), Add Product (`pending`), My Products (edit/archive/delete + rejection reasons), Sales, Earnings (10% fee / 90% net), Reviews (read-only + filters), Profile & public listings                                                                                       |
+| **Admin**  | `/dashboard/admin`  | Overview (KPIs, monthly revenue chart, category distribution), Users (role change & block/unblock with sole-admin protection), Seller Applications (approve/reject), Products (preview modal for all statuses, approve/reject/archive/delete), Archive (dedicated tab with restore/delete), Orders, Payments, Reviews moderation |
 
 ---
 
 ### Additional Production Enhancements
+
 - **Pagination** across **9 pages** (`/products`, Admin Products/Archive/Users/Orders/Payments/Reviews, Seller Products, Buyer Purchases).
 - **MongoDB Indexes** (`config/db.js`) optimizing `products`, `orders` (incl. unique sparse `stripeSessionId`), `reviews`, `sellerApplications`, and `session` lookups.
 - **Image Hosting (imgbb)** via reusable `src/lib/upload-image.ts` across Register, Add Product, Buyer Profile, and Seller Profile forms.
@@ -123,6 +129,7 @@ Assignment10/
 ## Environment Variables
 
 ### `pixelmart/.env`
+
 ```env
 MONGODB_USER=mongodb_user
 MONGODB_PASSWORD=mongodb_password
@@ -138,6 +145,7 @@ NEXT_PUBLIC_IMGBB_API_KEY=imgbb_api_key
 ```
 
 ### `pixelmart-server/.env`
+
 ```env
 MONGODB_USER=mongodb_user
 MONGODB_PASSWORD=mongodb_password
@@ -170,10 +178,10 @@ Visit **`http://localhost:3000`**.
 
 ## Stripe Test Cards
 
-| Scenario | Card Number | Expiry | CVC |
-| --- | --- | --- | --- |
+| Scenario           | Card Number           | Expiry          | CVC          |
+| ------------------ | --------------------- | --------------- | ------------ |
 | **Success (Visa)** | `4242 4242 4242 4242` | Any future date | Any 3 digits |
-| **Declined** | `4000 0000 0000 0002` | Any future date | Any 3 digits |
+| **Declined**       | `4000 0000 0000 0002` | Any future date | Any 3 digits |
 
 ---
 
