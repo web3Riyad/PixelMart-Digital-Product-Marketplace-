@@ -9,7 +9,7 @@
 ## Live Demo & Links
 
 - **Live Client URL:** https://pixel-mart-digital-product-marketpl-one.vercel.app/
-- **Live Server URL:** `https://pixel-mart-digital-product-marketpl-pi.vercel.app/`
+- **Live Server URL:** https://pixel-mart-digital-product-marketpl-pi.vercel.app/
 - **GitHub Repository:** [web3Riyad/PixelMart-Digital-Product-Marketplace-](https://github.com/web3Riyad/PixelMart-Digital-Product-Marketplace-)
 - **Client Documentation:** [pixelmart/README.md](./pixelmart/README.md)
 - **Server Documentation:** [pixelmart-server/README.md](./pixelmart-server/README.md)
