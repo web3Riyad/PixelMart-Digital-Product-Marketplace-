@@ -4,6 +4,7 @@ import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { authFetch } from "@/lib/api-client";
+import { uploadImageFile } from "@/lib/upload-image";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -19,6 +20,7 @@ export default function BuyerProfilePage() {
   const [accountStatus, setAccountStatus] = useState("active");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -172,14 +174,39 @@ export default function BuyerProfilePage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-muted">
-              Profile Image URL
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-muted">
+                Profile Image
+              </label>
+              <label className="cursor-pointer rounded-md border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-primary hover:border-primary/40">
+                {uploadingPhoto ? "Uploading..." : "Upload File"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setUploadingPhoto(true);
+                    setFeedback(null);
+                    try {
+                      const url = await uploadImageFile(file);
+                      setImage(url);
+                      setFeedback("Photo uploaded! Click Save Changes to keep it.");
+                    } catch (err) {
+                      setFeedback(err instanceof Error ? err.message : "Upload failed.");
+                    } finally {
+                      setUploadingPhoto(false);
+                    }
+                  }}
+                />
+              </label>
+            </div>
             <input
               type="text"
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              placeholder="https://..."
+              placeholder="https://... or click Upload File"
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
             />
           </div>
@@ -200,7 +227,7 @@ export default function BuyerProfilePage() {
 
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploadingPhoto}
           className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {saving ? "Saving..." : "Save Changes"}

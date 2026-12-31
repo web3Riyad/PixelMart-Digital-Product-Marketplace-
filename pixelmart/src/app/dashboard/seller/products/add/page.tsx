@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { authFetch } from "@/lib/api-client";
+import { uploadImageFile } from "@/lib/upload-image";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -25,6 +26,7 @@ export default function AddProductPage() {
   const [shortDescription, setShortDescription] = useState("");
   const [fullDescription, setFullDescription] = useState("");
   const [thumbnail, setThumbnail] = useState("");
+  const [uploadingThumb, setUploadingThumb] = useState(false);
   const [previewImages, setPreviewImages] = useState("");
   const [fileKey, setFileKey] = useState("");
   const [price, setPrice] = useState("");
@@ -202,15 +204,43 @@ export default function AddProductPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-muted">
-              Thumbnail Image URL *
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-muted">
+                Thumbnail Image *
+              </label>
+              <label className="cursor-pointer rounded-md border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-primary hover:border-primary/40">
+                {uploadingThumb ? "Uploading..." : "Upload File"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setUploadingThumb(true);
+                    setFeedback(null);
+                    try {
+                      const url = await uploadImageFile(file);
+                      setThumbnail(url);
+                      setFeedback({ type: "success", text: "Thumbnail uploaded!" });
+                    } catch (err) {
+                      setFeedback({
+                        type: "error",
+                        text: err instanceof Error ? err.message : "Upload failed.",
+                      });
+                    } finally {
+                      setUploadingThumb(false);
+                    }
+                  }}
+                />
+              </label>
+            </div>
             <input
-              type="url"
+              type="text"
               required
               value={thumbnail}
               onChange={(e) => setThumbnail(e.target.value)}
-              placeholder="https://..."
+              placeholder="https://... or click Upload File"
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary"
             />
           </div>
@@ -324,7 +354,7 @@ export default function AddProductPage() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || uploadingThumb}
           className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {submitting ? "Submitting..." : "Submit for Admin Approval"}
