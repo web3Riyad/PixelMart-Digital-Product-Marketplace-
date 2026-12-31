@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import type { Product } from "@/types/product";
+import ProductCard from "./ProductCard";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -70,12 +71,14 @@ export default function ProductDetailsClient({ id }: { id: string }) {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFoundState, setNotFoundState] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [inCart, setInCart] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
 
   const sessionUser = session?.user as
     | { name?: string; email?: string; role?: string }
@@ -122,6 +125,16 @@ export default function ProductDetailsClient({ id }: { id: string }) {
         if (fetchedProduct?.thumbnail) {
           setSelectedImage(fetchedProduct.thumbnail);
         }
+
+        // Load similar recommended products in background
+        fetch(`${API_URL}/api/products/${encodeURIComponent(id)}/similar`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((simData) => {
+            if (active && Array.isArray(simData?.products)) {
+              setSimilarProducts(simData.products);
+            }
+          })
+          .catch(() => {});
 
         // Check if already in logged-in user's individual cart
         if (cartKey) {
@@ -202,7 +215,7 @@ export default function ProductDetailsClient({ id }: { id: string }) {
     showToast("success", "Added to your cart!");
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     if (!product) return;
     if (isGuest) {
       router.push(`/login?redirect=/products/${encodeURIComponent(product._id)}`);
@@ -212,11 +225,31 @@ export default function ProductDetailsClient({ id }: { id: string }) {
       showToast("info", "Sellers cannot purchase their own products.");
       return;
     }
-    addToLocalCart(product);
-    showToast(
-      "info",
-      "Added to cart! Payment checkout (Stripe / SSLCommerz) will be connected in the next step."
-    );
+
+    setBuyingNow(true);
+    try {
+      const res = await fetch(`${API_URL}/api/payments/create-checkout-session`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productIds: [product._id],
+          buyerId: (sessionUser as { id?: string } | undefined)?.id,
+          buyerName: sessionUser?.name,
+          buyerEmail: sessionUser?.email,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        showToast("error", data.error || "Could not start Stripe checkout.");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      console.error("Buy Now error:", err);
+      showToast("error", "Could not connect to the payment server.");
+    } finally {
+      setBuyingNow(false);
+    }
   };
 
   if (loading) {
@@ -509,10 +542,14 @@ export default function ProductDetailsClient({ id }: { id: string }) {
                 <button
                   type="button"
                   onClick={handleBuyNow}
-                  disabled={isOwnProduct}
+                  disabled={isOwnProduct || buyingNow}
                   className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isGuest ? "Login to Buy Now" : `Buy Now — $${finalAmount.toFixed(2)}`}
+                  {isGuest
+                    ? "Login to Buy Now"
+                    : buyingNow
+                      ? "Redirecting to Stripe..."
+                      : `Buy Now — $${finalAmount.toFixed(2)}`}
                 </button>
 
                 <button
@@ -587,6 +624,20 @@ export default function ProductDetailsClient({ id }: { id: string }) {
             </div>
           )}
         </div>
+
+        {/* Similar Recommended Products */}
+        {similarProducts.length > 0 && (
+          <div className="mt-14">
+            <h2 className="mb-6 text-xl font-bold text-foreground sm:text-2xl">
+              Similar Recommended Products
+            </h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {similarProducts.map((item, idx) => (
+                <ProductCard key={item._id} product={item} index={idx} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

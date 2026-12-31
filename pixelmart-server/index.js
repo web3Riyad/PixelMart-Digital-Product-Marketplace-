@@ -2,6 +2,7 @@ import cors from 'cors';
 import dns from 'node:dns';
 import express from 'express';
 import { MongoClient, ObjectId } from 'mongodb';
+import Stripe from 'stripe';
 import 'dotenv/config';
 
 dns.setServers(['8.8.8.8', '1.1.1.1']);
@@ -1501,6 +1502,419 @@ app.delete('/api/admin/reviews/:id', async (req, res) => {
   } catch (err) {
     console.error('Error removing review:', err);
     res.status(500).json({ error: 'Failed to remove review' });
+  }
+});
+
+// ==================== STRIPE PAYMENT APIs ====================
+
+function getStripe() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error('STRIPE_SECRET_KEY is not configured in pixelmart-server/.env');
+  }
+  return new Stripe(key);
+}
+
+// Create a Stripe Checkout Session (prices always read from MongoDB — never trusted from client)
+app.post('/api/payments/create-checkout-session', async (req, res) => {
+  try {
+    const { productIds, buyerId, buyerName, buyerEmail } = req.body || {};
+    const normalizedEmail =
+      typeof buyerEmail === 'string' ? buyerEmail.trim().toLowerCase() : '';
+
+    if (!normalizedEmail || !Array.isArray(productIds) || productIds.length === 0) {
+      return res.status(400).json({
+        error: 'Logged-in buyer email and at least one product ID are required.',
+      });
+    }
+
+    const db = await getDb();
+    const user = await db.collection('user').findOne({ email: normalizedEmail });
+    if (user?.accountStatus === 'blocked') {
+      return res.status(403).json({
+        error: 'Your account is blocked from making purchases.',
+      });
+    }
+
+    const uniqueIds = Array.from(new Set(productIds.map((id) => String(id))));
+    const idConditions = uniqueIds.flatMap((id) => {
+      const list = [{ _id: id }];
+      if (ObjectId.isValid(id)) list.push({ _id: new ObjectId(id) });
+      return list;
+    });
+
+    const products = await db
+      .collection('products')
+      .find({ status: 'approved', $or: idConditions })
+      .toArray();
+
+    if (products.length === 0) {
+      return res.status(404).json({ error: 'No approved products found for checkout.' });
+    }
+
+    // Prevent sellers from buying their own products
+    const validProducts = products.filter(
+      (p) => String(p.sellerEmail || '').toLowerCase() !== normalizedEmail
+    );
+    if (validProducts.length === 0) {
+      return res.status(400).json({
+        error: 'Sellers cannot purchase their own products.',
+      });
+    }
+
+    const lineItems = validProducts.map((p) => {
+      const unitAmountDollars =
+        p.discountPrice !== null && p.discountPrice !== undefined && p.discountPrice < p.price
+          ? Number(p.discountPrice)
+          : Number(p.price);
+
+      return {
+        price_data: {
+          currency: 'usd',
+          unit_amount: Math.round(unitAmountDollars * 100),
+          product_data: {
+            name: p.name,
+            description: p.shortDescription || p.category,
+            images: p.thumbnail && /^https?:\/\//i.test(p.thumbnail) ? [p.thumbnail] : [],
+          },
+        },
+        quantity: 1,
+      };
+    });
+
+    const stripe = getStripe();
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      customer_email: normalizedEmail,
+      line_items: lineItems,
+      success_url: `${clientUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${clientUrl}/payment/cancelled`,
+      metadata: {
+        buyerId: buyerId || user?._id?.toString() || '',
+        buyerName: buyerName || user?.name || normalizedEmail.split('@')[0],
+        buyerEmail: normalizedEmail,
+        productIds: JSON.stringify(validProducts.map((p) => p._id.toString())),
+      },
+    });
+
+    res.json({ url: session.url, sessionId: session.id });
+  } catch (err) {
+    console.error('Error creating Stripe checkout session:', err);
+    res.status(500).json({
+      error: err?.message || 'Failed to initiate Stripe checkout.',
+    });
+  }
+});
+
+// Verify Stripe Checkout Session & idempotently record paid order in MongoDB
+app.post('/api/payments/verify-session', async (req, res) => {
+  try {
+    const { sessionId } = req.body || {};
+    if (!sessionId || typeof sessionId !== 'string') {
+      return res.status(400).json({ error: 'Stripe session_id is required.' });
+    }
+
+    const db = await getDb();
+
+    // Idempotency: return existing order if already verified
+    const existingOrder = await db
+      .collection('orders')
+      .findOne({ stripeSessionId: sessionId });
+    if (existingOrder) {
+      return res.json({ verified: true, order: existingOrder });
+    }
+
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session.payment_status !== 'paid') {
+      return res.status(400).json({
+        verified: false,
+        error: `Payment is not completed (status: ${session.payment_status}).`,
+      });
+    }
+
+    const buyerEmail = (
+      session.metadata?.buyerEmail ||
+      session.customer_email ||
+      ''
+    ).toLowerCase();
+    const buyerName = session.metadata?.buyerName || buyerEmail.split('@')[0];
+    const buyerId = session.metadata?.buyerId || '';
+    const productIds = JSON.parse(session.metadata?.productIds || '[]');
+
+    const idConditions = productIds.flatMap((id) => {
+      const list = [{ _id: id }];
+      if (ObjectId.isValid(id)) list.push({ _id: new ObjectId(id) });
+      return list;
+    });
+
+    const products = await db
+      .collection('products')
+      .find({ $or: idConditions })
+      .toArray();
+
+    let subtotal = 0;
+    let totalAmount = 0;
+    const orderItems = products.map((p) => {
+      const regularPrice = Number(p.price || 0);
+      const paidPrice =
+        p.discountPrice !== null && p.discountPrice !== undefined && p.discountPrice < regularPrice
+          ? Number(p.discountPrice)
+          : regularPrice;
+      const commission = Number((paidPrice * 0.1).toFixed(2));
+      const netEarnings = Number((paidPrice * 0.9).toFixed(2));
+
+      subtotal += regularPrice;
+      totalAmount += paidPrice;
+
+      return {
+        productId: p._id.toString(),
+        productName: p.name,
+        category: p.category,
+        sellerId: p.sellerId,
+        sellerName: p.sellerName,
+        sellerEmail: p.sellerEmail,
+        quantity: 1,
+        regularPrice,
+        paidPrice,
+        grossSale: paidPrice,
+        commission,
+        netEarnings,
+      };
+    });
+
+    const now = new Date().toISOString();
+    const transactionId =
+      typeof session.payment_intent === 'string'
+        ? session.payment_intent
+        : session.id;
+
+    const orderDoc = {
+      _id: new ObjectId().toString(),
+      orderNumber: `PM-${Date.now().toString().slice(-6)}`,
+      stripeSessionId: session.id,
+      transactionId,
+      buyerId,
+      buyerName,
+      buyerEmail,
+      items: orderItems,
+      subtotal: Number(subtotal.toFixed(2)),
+      discount: Number(Math.max(subtotal - totalAmount, 0).toFixed(2)),
+      totalAmount: Number(totalAmount.toFixed(2)),
+      paymentGateway: 'Stripe',
+      paymentStatus: 'paid',
+      orderStatus: 'completed',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await db.collection('orders').insertOne(orderDoc);
+
+    // Increment totalSales for each purchased product
+    for (const p of products) {
+      await db
+        .collection('products')
+        .updateOne({ _id: p._id }, { $inc: { totalSales: 1 } });
+    }
+
+    res.status(201).json({ verified: true, order: orderDoc });
+  } catch (err) {
+    console.error('Error verifying Stripe session:', err);
+    res.status(500).json({
+      verified: false,
+      error: err?.message || 'Failed to verify payment session.',
+    });
+  }
+});
+
+// ==================== GEMINI AI RECOMMENDATION APIs ====================
+
+function fallbackRankProducts(products, rawQuery, limit = 6) {
+  const query = String(rawQuery || '').toLowerCase();
+  const words = query
+    .replace(/[^a-z0-9\s.$]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 1 && !['under', 'for', 'the', 'and', 'with', 'need', 'want', 'build', 'building', 'me', 'some', 'find'].includes(w));
+
+  // Detect optional "under $50" / "below 40" budget
+  const budgetMatch = query.match(/(?:under|below|max|<=?)\s*\$?(\d+(?:\.\d+)?)/i);
+  const maxBudget = budgetMatch ? Number(budgetMatch[1]) : null;
+
+  const scored = products
+    .filter((p) => {
+      if (maxBudget === null) return true;
+      const effectivePrice = p.discountPrice ?? p.price;
+      return Number(effectivePrice) <= maxBudget;
+    })
+    .map((p) => {
+      const haystack = [
+        p.name,
+        p.category,
+        p.shortDescription,
+        p.fullDescription,
+        p.fileType,
+        ...(p.tags || []),
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      let score = 0;
+      for (const word of words) {
+        if (haystack.includes(word)) score += 3;
+      }
+      score += Number(p.rating || 0) * 0.4;
+      score += Math.min(Number(p.totalSales || 0) / 50, 2);
+      return { product: p, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, limit).map((s) => s.product);
+}
+
+app.post('/api/ai/recommend', async (req, res) => {
+  try {
+    const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+    const limit = Math.min(Math.max(Number(req.body?.limit) || 6, 1), 6);
+
+    if (!query) {
+      return res.status(400).json({ error: 'Please describe what digital product you are looking for.' });
+    }
+
+    const db = await getDb();
+    const approvedProducts = await db
+      .collection('products')
+      .find({ status: 'approved' })
+      .sort({ totalSales: -1, rating: -1 })
+      .toArray();
+
+    if (approvedProducts.length === 0) {
+      return res.json({
+        products: [],
+        reason: 'No approved products are currently available in the catalog.',
+        source: 'fallback',
+      });
+    }
+
+    const productById = new Map(approvedProducts.map((p) => [p._id.toString(), p]));
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+
+    if (apiKey) {
+      try {
+        const catalogSnapshot = approvedProducts.map((p) => ({
+          id: p._id.toString(),
+          name: p.name,
+          category: p.category,
+          price: p.discountPrice ?? p.price,
+          fileType: p.fileType,
+          tags: (p.tags || []).slice(0, 5),
+          rating: p.rating,
+          sales: p.totalSales,
+        }));
+
+        const prompt = [
+          'You are PixelMart AI, a helpful digital product recommendation assistant.',
+          `User request: "${query}"`,
+          `Choose up to ${limit} BEST matching product IDs strictly from the catalog below.`,
+          'If the user specifies a budget (like "under $50"), respect the product price field.',
+          'Return ONLY valid JSON with this exact shape: {"productIds":["id1","id2"],"reason":"1-2 concise sentences explaining why these match the user request."}',
+          `Catalog JSON: ${JSON.stringify(catalogSnapshot)}`,
+        ].join('\n');
+
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.3,
+              },
+            }),
+          }
+        );
+
+        if (geminiRes.ok) {
+          const geminiData = await geminiRes.json();
+          const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = JSON.parse(rawText);
+          const matchedProducts = (Array.isArray(parsed.productIds) ? parsed.productIds : [])
+            .map((id) => productById.get(String(id)))
+            .filter(Boolean)
+            .slice(0, limit);
+
+          if (matchedProducts.length > 0) {
+            return res.json({
+              products: matchedProducts,
+              reason:
+                typeof parsed.reason === 'string' && parsed.reason.trim()
+                  ? parsed.reason.trim()
+                  : `Top ${matchedProducts.length} products matched for "${query}".`,
+              source: 'gemini',
+            });
+          }
+        } else {
+          console.warn('Gemini API non-OK status:', geminiRes.status);
+        }
+      } catch (aiErr) {
+        console.warn('Gemini API failed, falling back to smart catalog match:', aiErr?.message);
+      }
+    }
+
+    // Graceful fallback when GEMINI_API_KEY is missing or API is temporarily unavailable
+    const fallbackProducts = fallbackRankProducts(approvedProducts, query, limit);
+    return res.json({
+      products: fallbackProducts,
+      reason: `Matched ${fallbackProducts.length} top-rated approved products from the catalog for "${query}".`,
+      source: 'fallback',
+    });
+  } catch (err) {
+    console.error('Error in AI recommend:', err);
+    res.status(500).json({ error: 'Failed to generate recommendations' });
+  }
+});
+
+// Similar recommended products for Product Details page
+app.get('/api/products/:id/similar', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDb();
+
+    const idFilters = [{ _id: id }, { slug: id }];
+    if (ObjectId.isValid(id)) idFilters.push({ _id: new ObjectId(id) });
+
+    const target = await db.collection('products').findOne({ $or: idFilters });
+    if (!target) {
+      return res.json({ products: [] });
+    }
+
+    const candidates = await db
+      .collection('products')
+      .find({ status: 'approved', _id: { $ne: target._id } })
+      .toArray();
+
+    const targetTags = new Set((target.tags || []).map((t) => String(t).toLowerCase()));
+    const ranked = candidates
+      .map((p) => {
+        let score = p.category === target.category ? 5 : 0;
+        for (const tag of p.tags || []) {
+          if (targetTags.has(String(tag).toLowerCase())) score += 2;
+        }
+        score += Number(p.rating || 0) * 0.3;
+        return { product: p, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((item) => item.product);
+
+    res.json({ products: ranked });
+  } catch (err) {
+    console.error('Error fetching similar products:', err);
+    res.status(500).json({ error: 'Failed to load similar products' });
   }
 });
 

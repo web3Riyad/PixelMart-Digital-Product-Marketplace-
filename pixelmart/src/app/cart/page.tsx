@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
 interface CartItem {
   _id: string;
   name: string;
@@ -37,6 +39,7 @@ export default function CartPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [checkingOut, setCheckingOut] = useState(false);
 
   useEffect(() => {
     if (!isPending && !session?.user) {
@@ -114,6 +117,35 @@ export default function CartPage() {
     0
   );
   const discount = Math.max(subtotal - finalAmount, 0);
+
+  const handleCheckout = async () => {
+    if (!session?.user?.email || selectedItems.length === 0) return;
+    setCheckingOut(true);
+    setNotice(null);
+    try {
+      const res = await fetch(`${API_URL}/api/payments/create-checkout-session`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productIds: selectedItems.map((item) => item._id),
+          buyerId: session.user.id,
+          buyerName: session.user.name,
+          buyerEmail: session.user.email,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setNotice(data.error || "Could not start Stripe checkout.");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      console.error("Checkout error:", err);
+      setNotice("Could not connect to the payment server.");
+    } finally {
+      setCheckingOut(false);
+    }
+  };
 
   if (isPending || !session?.user) {
     return (
@@ -308,15 +340,13 @@ export default function CartPage() {
                 {session?.user ? (
                   <button
                     type="button"
-                    disabled={selectedItems.length === 0}
-                    onClick={() =>
-                      setNotice(
-                        `Ready to checkout ${selectedItems.length} selected item(s) ($${finalAmount.toFixed(2)}). Payment gateway (Stripe / SSLCommerz) will be connected in the next step.`
-                      )
-                    }
+                    disabled={selectedItems.length === 0 || checkingOut}
+                    onClick={handleCheckout}
                     className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Proceed to Checkout ({selectedItems.length})
+                    {checkingOut
+                      ? "Redirecting to Stripe..."
+                      : `Proceed to Checkout (${selectedItems.length})`}
                   </button>
                 ) : (
                   <Link

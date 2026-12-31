@@ -1,11 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Product } from "@/types/product";
+import AiRecommendationSection from "./AiRecommendationSection";
 import ProductCard from "./ProductCard";
-import ProductSearchBar from "./ProductSearchBar";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -201,40 +200,8 @@ export default function ExploreProductsClient() {
   return (
     <section className="filter-product-section min-h-[70vh] py-10 sm:py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Page Header + Search */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="mb-8 rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8 dark:bg-surface"
-        >
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <span className="featured-badge inline-block rounded-full px-3 py-1 text-xs font-semibold text-white">
-                Marketplace Catalog
-              </span>
-              <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Explore Digital Products
-              </h1>
-              <p className="mt-1.5 text-sm text-muted sm:text-base">
-                Browse approved templates, UI kits, source code, graphics,
-                e-books, and presentation decks.
-              </p>
-            </div>
-
-            <div className="w-full lg:max-w-md">
-              <ProductSearchBar
-                key={search}
-                initialQuery={search}
-                variant="surface"
-                onSearch={(q) => {
-                  setLoading(true);
-                  updateParams({ search: q || null, page: 1 });
-                }}
-              />
-            </div>
-          </div>
-        </motion.div>
+        {/* AI Product Finder */}
+        <AiRecommendationSection compact />
 
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Filters Sidebar */}

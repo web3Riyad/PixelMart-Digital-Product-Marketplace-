@@ -1,3 +1,4 @@
+import AiRecommendationSection from "@/components/AiRecommendationSection";
 import BecomeSellerSection from "@/components/BecomeSellerSection";
 import CustomerReviewsSection from "@/components/CustomerReviewsSection";
 import FeaturedCreatorsSection from "@/components/FeaturedCreatorsSection";
@@ -12,6 +13,7 @@ export default function Home() {
     <>
       <HeroSection />
       <FeaturedProductsSection />
+      <AiRecommendationSection />
       <TrendingProductsSection />
       <FeaturedCreatorsSection />
       <WhyChooseSection />
