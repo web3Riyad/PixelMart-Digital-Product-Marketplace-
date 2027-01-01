@@ -21,7 +21,8 @@ interface SellerApp {
 export default function AdminSellerApplicationsPage() {
   const [applications, setApplications] = useState<SellerApp[]>([]);
   const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -53,25 +54,61 @@ export default function AdminSellerApplicationsPage() {
     action: "approve" | "reject",
     rejectionReason?: string
   ) => {
-    setFeedback(null);
-    const res = await authFetch(`${API_URL}/api/admin/seller-applications/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, rejectionReason }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setFeedback(data.error || "Action failed.");
+    if (action === "reject" && !rejectionReason?.trim()) {
+      setFeedback({ type: "error", text: "Please enter a rejection reason." });
       return;
     }
-    setRejectingId(null);
-    setReason("");
-    setFeedback(
-      action === "approve"
-        ? "Application approved! User role automatically upgraded to Seller."
-        : "Application rejected with feedback."
-    );
-    setReloadKey((k) => k + 1);
+
+    setFeedback(null);
+    setProcessingId(id);
+    try {
+      const res = await authFetch(`${API_URL}/api/admin/seller-applications/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, rejectionReason: rejectionReason?.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: "error", text: data.error || "Action failed." });
+        return;
+      }
+
+      const nextStatus: SellerApp["status"] =
+        action === "approve" ? "approved" : "rejected";
+
+      // Immediately update UI without waiting for refresh
+      setApplications((prev) =>
+        prev.map((item) =>
+          item._id === id
+            ? {
+                ...item,
+                status: nextStatus,
+                rejectionReason:
+                  action === "reject" ? rejectionReason?.trim() || null : null,
+              }
+            : item
+        )
+      );
+
+      setRejectingId(null);
+      setReason("");
+      setFeedback({
+        type: "success",
+        text:
+          action === "approve"
+            ? "Application approved! User role automatically upgraded to Seller."
+            : "Application rejected with feedback.",
+      });
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      console.error("Seller application action error:", err);
+      setFeedback({
+        type: "error",
+        text: "Could not reach the server. Please check your connection and try again.",
+      });
+    } finally {
+      setProcessingId(null);
+    }
   };
 
   return (
@@ -86,8 +123,14 @@ export default function AdminSellerApplicationsPage() {
       </div>
 
       {feedback && (
-        <div className="rounded-xl border border-border bg-surface px-4 py-3 text-sm font-medium text-foreground">
-          {feedback}
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm font-medium ${
+            feedback.type === "success"
+              ? "border-emerald-500/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400"
+              : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-rose-400"
+          }`}
+        >
+          {feedback.text}
         </div>
       )}
 
@@ -125,18 +168,20 @@ export default function AdminSellerApplicationsPage() {
                   <div className="flex gap-2">
                     <button
                       type="button"
+                      disabled={processingId === app._id}
                       onClick={() => handleAction(app._id, "approve")}
-                      className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                      className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Approve
+                      {processingId === app._id ? "Approving..." : "Approve"}
                     </button>
                     <button
                       type="button"
+                      disabled={processingId === app._id}
                       onClick={() => {
                         setRejectingId(app._id);
                         setReason("");
                       }}
-                      className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-600 dark:text-rose-400"
+                      className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-600 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-400"
                     >
                       Reject
                     </button>
@@ -167,10 +212,11 @@ export default function AdminSellerApplicationsPage() {
                   />
                   <button
                     type="button"
+                    disabled={processingId === app._id}
                     onClick={() => handleAction(app._id, "reject", reason)}
-                    className="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white"
+                    className="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Confirm Reject
+                    {processingId === app._id ? "Rejecting..." : "Confirm Reject"}
                   </button>
                   <button
                     type="button"
